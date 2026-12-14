@@ -26,7 +26,7 @@ workflows:
     '.github/workflows/publish-sai-sdk-ruby.yml':
         - 'actions/checkout@v6.0.2'
         - 'actions/setup-node@v6.2.0'
-        - 'ruby/setup-ruby@v1.336.0'
+        - 'ruby/setup-ruby@v1.348.0'
     '.github/workflows/publish-sai-sdk-ts.yml':
         - 'actions/checkout@v6.0.2'
         - 'actions/setup-node@v6.2.0'
@@ -36,7 +36,7 @@ workflows:
         - 'actions/setup-go@v6.5.0'
         - 'actions/setup-java@v6.1.0'
         - 'actions/setup-node@v6.2.0'
-        - 'ruby/setup-ruby@v1.336.0'
+        - 'ruby/setup-ruby@v1.348.0'
     '.github/workflows/verify-lockfile.yml':
         - 'actions/checkout@v6.0.2'
         - 'github/gh-actions-lock@verify/v0.5.1'
@@ -98,8 +98,8 @@ dependencies:
         repo_id: 178055147
         uses:
             - 'actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405'
-    'ruby/setup-ruby@v1.336.0':
-        ref: 'v1.336.0'
-        commit: 'sha1-de492cf36cbab201753d720ce4f4e336cd688c94'
+    'ruby/setup-ruby@v1.348.0':
+        ref: 'v1.348.0'
+        commit: 'sha1-7eaac3fe3108dfb746bef3a3c1a21344d57923c7'
         owner_id: 210414
         repo_id: 231208785

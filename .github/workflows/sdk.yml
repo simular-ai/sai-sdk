@@ -176,7 +176,7 @@ jobs:
       - uses: actions/setup-node@v6.2.0
         with:
           node-version-file: '.nvmrc'
-      - uses: ruby/setup-ruby@v1.336.0
+      - uses: ruby/setup-ruby@v1.348.0
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
