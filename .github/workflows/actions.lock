@@ -33,7 +33,7 @@ workflows:
     '.github/workflows/sdk.yml':
         - 'actions/checkout@v6.0.2'
         - 'actions/setup-dotnet@v5.0.0'
-        - 'actions/setup-go@v6.5.0'
+        - 'actions/setup-go@v7.1.0'
         - 'actions/setup-java@v6.1.0'
         - 'actions/setup-node@v6.2.0'
         - 'ruby/setup-ruby@v1.336.0'
@@ -56,9 +56,9 @@ dependencies:
         commit: 'sha1-d4c94342e560b34958eacfc5d055d21461ed1c5d'
         owner_id: 44036562
         repo_id: 192625306
-    'actions/setup-go@v6.5.0':
-        ref: 'v6.5.0'
-        commit: 'sha1-924ae3a1cded613372ab5595356fb5720e22ba16'
+    'actions/setup-go@v7.1.0':
+        ref: 'v7.1.0'
+        commit: 'sha1-d8cbb8045d7f43706b9177cceb36c1f91a6644d5'
         owner_id: 44036562
         repo_id: 192624594
     'actions/setup-java@v6.1.0':
