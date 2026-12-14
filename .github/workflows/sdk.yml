@@ -107,7 +107,7 @@ jobs:
         with:
           node-version-file: '.nvmrc'
       # The oldest Go the module supports (go.mod).
-      - uses: actions/setup-go@v6.5.0
+      - uses: actions/setup-go@v7.1.0
         with:
           go-version-file: 'go/go.mod'
           cache: false
