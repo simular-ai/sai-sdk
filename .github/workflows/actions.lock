@@ -22,7 +22,7 @@ workflows:
         - 'actions/checkout@v6.0.2'
         - 'actions/download-artifact@v4.3.0'
         - 'actions/upload-artifact@v4.6.2'
-        - 'pypa/gh-action-pypi-publish@v1.14.2'
+        - 'pypa/gh-action-pypi-publish@v1.14.3'
     '.github/workflows/publish-sai-sdk-ruby.yml':
         - 'actions/checkout@v6.0.2'
         - 'actions/setup-node@v6.2.0'
@@ -91,9 +91,9 @@ dependencies:
         commit: 'sha1-8d196754b4036150537f80ac539e15c2f1028841'
         owner_id: 968310
         repo_id: 1037624552
-    'pypa/gh-action-pypi-publish@v1.14.2':
-        ref: 'v1.14.2'
-        commit: 'sha1-dc37677b2e1c63e2034f94d8a5b11f265b73ba33'
+    'pypa/gh-action-pypi-publish@v1.14.3':
+        ref: 'v1.14.3'
+        commit: 'sha1-7245906fb61fa33a13554f9d5fb856fe61758086'
         owner_id: 647025
         repo_id: 178055147
         uses:
