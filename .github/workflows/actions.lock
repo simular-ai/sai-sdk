@@ -11,7 +11,7 @@ workflows:
         - 'actions/setup-node@v6.2.0'
     '.github/workflows/publish-sai-sdk-dotnet.yml':
         - 'actions/checkout@v6.0.2'
-        - 'actions/setup-dotnet@v5.0.0'
+        - 'actions/setup-dotnet@v6.1.0'
         - 'actions/setup-node@v6.2.0'
         - 'nuget/login@v1.2.0'
     '.github/workflows/publish-sai-sdk-java.yml':
@@ -32,7 +32,7 @@ workflows:
         - 'actions/setup-node@v6.2.0'
     '.github/workflows/sdk.yml':
         - 'actions/checkout@v6.0.2'
-        - 'actions/setup-dotnet@v5.0.0'
+        - 'actions/setup-dotnet@v6.1.0'
         - 'actions/setup-go@v6.5.0'
         - 'actions/setup-java@v6.1.0'
         - 'actions/setup-node@v6.2.0'
@@ -51,9 +51,9 @@ dependencies:
         commit: 'sha1-d3f86a106a0bac45b974a628896c90dbdf5c8093'
         owner_id: 44036562
         repo_id: 192626254
-    'actions/setup-dotnet@v5.0.0':
-        ref: 'v5.0.0'
-        commit: 'sha1-d4c94342e560b34958eacfc5d055d21461ed1c5d'
+    'actions/setup-dotnet@v6.1.0':
+        ref: 'v6.1.0'
+        commit: 'sha1-0f4a354dd5547a28c70b7853dbd95d5b67886e73'
         owner_id: 44036562
         repo_id: 192625306
     'actions/setup-go@v6.5.0':
