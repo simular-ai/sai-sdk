@@ -222,7 +222,14 @@ it (with `outcome: "fail"` when the agent concludes the task cannot be done; som
 tasks are infeasible on purpose). `osworld_ask_user` answers questions for tasks that have a user, and
 `osworld_abandon` ends an attempt without grading so you can start it again.
 Setup and grading run on Simular's side; your agent only sees the instruction
-and the computer. Needs Benchmarks access on your account.
+and the computer.
+
+OSWorld runs are available on request. Email
+[support@simular.ai](mailto:support@simular.ai?subject=OSWorld%20runs) from the
+address you sign in to Sai with, and say what you'd like to run (the whole test
+set or a few tasks). Simular turns runs on for your account and replies. To
+check whether they are on, open [Benchmarks](https://platform.simular.ai/benchmarks)
+on the platform.
 
 ```bash
 claude mcp add sai -e SAI_API_KEY=sapi_YOUR_KEY -e SAI_OSWORLD=1 -- npx -y @simular-ai/sai-mcp
