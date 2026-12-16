@@ -227,7 +227,8 @@ and the computer.
 OSWorld runs are available on request. Email
 [support@simular.ai](mailto:support@simular.ai?subject=OSWorld%20runs) from the
 address you sign in to Sai with, and say what you'd like to run (the whole test
-set or a few tasks). Simular turns runs on for your account and replies. To
+set or a few tasks) and when you plan to run it. Simular gets runs ready for that
+time and replies. Reply to the same email when you're done. To
 check whether they are on, open [Benchmarks](https://platform.simular.ai/benchmarks)
 on the platform.
 
