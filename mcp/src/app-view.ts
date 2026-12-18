@@ -48,6 +48,8 @@ export function playgroundUrl(apiUrl: string): string {
 
 /** Where the live screen's tunnel connects (prod and staging Guacamole proxies). */
 export const LIVE_ORIGINS = [
+  'wss://vm-proxy.sai.simular.ai',
+  'https://vm-proxy.sai.simular.ai',
   'wss://proxy.vm.api.simular.cloud',
   'https://proxy.vm.api.simular.cloud',
   'wss://staging.proxy.vm.api.simular.cloud',
