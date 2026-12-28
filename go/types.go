@@ -638,10 +638,44 @@ func parseTrajectoryStep(d map[string]any) *TrajectoryStep {
 
 // ExecError is how a Simulang block failed.
 type ExecError struct {
-	// Kind is `exception`, `timeout` or `interrupted`.
+	// Kind is `exception`, `timeout`, `interrupted`, or `blocked` (the step verifier refused an
+	// action; only with ExecOptions.Verify).
 	Kind    string `json:"kind"`
 	Message string `json:"message"`
 	Stack   string `json:"stack,omitempty"`
+	// Blocked is the refused action, on `blocked`. The result's screenshot is the screen the
+	// verifier judged.
+	Blocked *ExecBlocked `json:"blocked"`
+}
+
+// ExecBlocked is the action the step verifier refused. It did not run, nor did anything after it.
+type ExecBlocked struct {
+	// Call is the refused call, e.g. `page.click({"ref":"e12"})`.
+	Call string `json:"call"`
+	// Intent is the call's own `intent`, when it had one.
+	Intent string `json:"intent,omitempty"`
+	// Reason is why, in one sentence, when the verifier said.
+	Reason string `json:"reason,omitempty"`
+	// Rule is the rule it named, e.g. `off_task`.
+	Rule string `json:"rule,omitempty"`
+	// Score is how sure the verifier was that the action is wrong, from 0 to 1.
+	Score float64 `json:"score"`
+	// Threshold is the score at which it refuses.
+	Threshold float64 `json:"threshold"`
+}
+
+// ExecVerification is what the step verifier did in a block sent with ExecOptions.Verify. Scrolls
+// and pointer moves are not checked.
+type ExecVerification struct {
+	// Checked is the actions the verifier checked and let run.
+	Checked int `json:"checked"`
+	// Skipped is the actions the code ran with `verify: false`.
+	Skipped int `json:"skipped"`
+	// Unchecked is the actions that ran without a check because the check could not be made (e.g.
+	// no credits left).
+	Unchecked int `json:"unchecked"`
+	// UncheckedReason is why, for the first unchecked action.
+	UncheckedReason string `json:"unchecked_reason,omitempty"`
 }
 
 // ExecResult is what one Simulang block returned. A block that threw is still a result: check
@@ -657,8 +691,10 @@ type ExecResult struct {
 	ScreenshotOmitted  bool             `json:"screenshot_omitted"`
 	Variables          []map[string]any `json:"variables"`
 	DurationMs         int64            `json:"duration_ms"`
-	OK                 bool             `json:"ok"`
-	Raw                map[string]any   `json:"-"`
+	// Verification is set only when the block was sent with ExecOptions.Verify.
+	Verification *ExecVerification `json:"verification"`
+	OK           bool              `json:"ok"`
+	Raw          map[string]any    `json:"-"`
 }
 
 func parseExecResult(d map[string]any) *ExecResult {
@@ -677,6 +713,24 @@ func parseExecResult(d map[string]any) *ExecResult {
 	if truthy(d["error"]) {
 		e := obj(d["error"])
 		r.Error = &ExecError{Kind: str(e["kind"]), Message: str(e["message"]), Stack: str(e["stack"])}
+		if b, ok := e["blocked"].(map[string]any); ok {
+			r.Error.Blocked = &ExecBlocked{
+				Call:      str(b["call"]),
+				Intent:    str(b["intent"]),
+				Reason:    str(b["reason"]),
+				Rule:      str(b["rule"]),
+				Score:     num(b["score"]),
+				Threshold: num(b["threshold"]),
+			}
+		}
+	}
+	if v, ok := d["verification"].(map[string]any); ok {
+		r.Verification = &ExecVerification{
+			Checked:         int(num(v["checked"])),
+			Skipped:         int(num(v["skipped"])),
+			Unchecked:       int(num(v["unchecked"])),
+			UncheckedReason: str(v["uncheckedReason"]),
+		}
 	}
 	r.OK = r.Error == nil
 	return r

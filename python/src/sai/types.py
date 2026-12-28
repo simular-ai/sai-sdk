@@ -396,11 +396,72 @@ class TrajectoryStep:
 
 
 @dataclass
+class ExecBlocked:
+    """The action the step verifier refused (`ExecError.kind` `blocked`). It did not run, nor did
+    anything after it."""
+
+    call: str
+    """The refused call, e.g. `page.click({"ref":"e12"})`."""
+    score: float
+    """How sure the verifier was that the action is wrong, from 0 to 1."""
+    threshold: float
+    """The score at which it refuses."""
+    intent: Optional[str] = None
+    """The call's own `intent`, when it had one."""
+    reason: Optional[str] = None
+    """Why, in one sentence, when the verifier said."""
+    rule: Optional[str] = None
+    """The rule it named, e.g. `off_task`."""
+
+    @classmethod
+    def parse(cls, v: Any) -> Optional[ExecBlocked]:
+        if not isinstance(v, dict):
+            return None
+        return cls(
+            call=v.get("call") or "",
+            score=v.get("score") or 0,
+            threshold=v.get("threshold") or 0,
+            intent=v.get("intent"),
+            reason=v.get("reason"),
+            rule=v.get("rule"),
+        )
+
+
+@dataclass
 class ExecError:
     kind: str
-    """`exception`, `timeout` or `interrupted`."""
+    """`exception`, `timeout`, `interrupted`, or `blocked` (the step verifier refused an action;
+    only with `verify`)."""
     message: str
     stack: Optional[str] = None
+    blocked: Optional[ExecBlocked] = None
+    """On `blocked`: the refused action. The result's screenshot is the screen the verifier judged."""
+
+
+@dataclass
+class ExecVerification:
+    """What the step verifier did in a block sent with `verify`. Scrolls and pointer moves are not
+    checked."""
+
+    checked: int
+    """Actions the verifier checked and let run."""
+    skipped: int
+    """Actions the code ran with `verify: false`."""
+    unchecked: int
+    """Actions that ran without a check because the check could not be made (e.g. no credits left)."""
+    unchecked_reason: Optional[str] = None
+    """Why, for the first unchecked action."""
+
+    @classmethod
+    def parse(cls, v: Any) -> Optional[ExecVerification]:
+        if not isinstance(v, dict):
+            return None
+        return cls(
+            checked=int(v.get("checked") or 0),
+            skipped=int(v.get("skipped") or 0),
+            unchecked=int(v.get("unchecked") or 0),
+            unchecked_reason=v.get("uncheckedReason"),
+        )
 
 
 @dataclass
@@ -418,6 +479,8 @@ class ExecResult:
     raw: dict[str, Any] = field(repr=False)
     screenshot_mime_type: Optional[str] = None
     """`image/jpeg` or `image/png`."""
+    verification: Optional[ExecVerification] = None
+    """Only when the block was sent with `verify`."""
 
     @property
     def ok(self) -> bool:
@@ -436,13 +499,18 @@ class ExecResult:
         return cls(
             result=d.get("result"),
             logs=d.get("logs") or [],
-            error=ExecError(err.get("kind", ""), err.get("message", ""), err.get("stack")) if err else None,
+            error=(
+                ExecError(err.get("kind", ""), err.get("message", ""), err.get("stack"), ExecBlocked.parse(err.get("blocked")))
+                if err
+                else None
+            ),
             screenshot=base64.b64decode(shot["base64"]) if shot and shot.get("base64") else None,
             screenshot_mime_type=shot.get("mimeType") if shot else None,
             screenshot_omitted=bool(obs.get("screenshotOmitted")),
             variables=d.get("variables") or [],
             duration_ms=int(d.get("durationMs", 0)),
             raw=d,
+            verification=ExecVerification.parse(d.get("verification")),
         )
 
 

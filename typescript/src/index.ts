@@ -26,7 +26,7 @@ export {
   ServiceUnavailableError,
   SpendCapReachedError,
 } from './errors.js'
-export { ControlLease } from './control.js'
+export { ControlLease, type ExecOptions } from './control.js'
 export type { MachineRef } from './machines.js'
 export type { TenantMachineRef, TenantRef } from './tenants.js'
 export type { TurnRef } from './turns.js'
@@ -55,8 +55,10 @@ export {
   type Event,
   type Evidence,
   type EventKind,
+  type ExecBlocked,
   type ExecError,
   type ExecResult,
+  type ExecVerification,
   type Judgement,
   type LearnIteration,
   type LearnParameter,

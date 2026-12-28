@@ -477,16 +477,20 @@ func callTurn(ctx context.Context, t *sai.Turn, method string, a args) (any, err
 	return nil, fmt.Errorf("unknown call Turn.%s", method)
 }
 
+func execOptions(a args) *sai.ExecOptions {
+	return &sai.ExecOptions{Timeout: a.ms("timeout_ms"), Verify: a.bool("verify"), Intent: a.str("intent")}
+}
+
 func callLease(ctx context.Context, l *sai.ControlLease, method string, a args) (any, error) {
 	switch method {
 	case "exec":
-		return l.Exec(ctx, a.str("code"), &sai.ExecOptions{Timeout: a.ms("timeout_ms")})
+		return l.Exec(ctx, a.str("code"), execOptions(a))
 	case "run":
 		learned, ok := a["learned"].(*sai.LearnResult)
 		if !ok {
 			learned = &sai.LearnResult{Code: a.str("learned")}
 		}
-		return l.Run(ctx, learned, a.obj("inputs"), &sai.ExecOptions{Timeout: a.ms("timeout_ms")})
+		return l.Run(ctx, learned, a.obj("inputs"), execOptions(a))
 	case "shell":
 		return l.Shell(ctx, a.str("command"), &sai.ShellOptions{Cwd: a.str("cwd"), Timeout: a.ms("timeout_ms")})
 	case "read_file":

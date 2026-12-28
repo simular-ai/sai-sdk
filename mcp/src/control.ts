@@ -67,6 +67,9 @@ Refs come from the LATEST snapshot: snapshot, act, snapshot again.
 ## Also
   await wait({ waitTime: 2 })   seconds (unit: 'ms' for milliseconds)
   callLLM({ prompt, context? }) → a model's answer as a string (context: { text?, imageBase64? }); billed to the account
+  With verify on sai_control_exec, each action that changes something (click, type, key press, navigation, file write) is checked
+  before it runs. Give an action an \`intent\` argument to say what it is for, e.g.
+  page.click({ ref, intent: 'Open the first result' }); add \`verify: false\` to run that one call without a check.
   showMessageToUser({ message }) writes "[message] ..." to logs
   $lastVisualObservation, $lastAccessibilityObservation, $lastExec
 
@@ -93,6 +96,19 @@ export const controlToolSchemas = {
       .describe(
         `Seconds the block may run. Default ${EXEC_DEFAULT_S}, max ${EXEC_MAX_S}. Split longer work into several blocks.`,
       ),
+    verify: z
+      .boolean()
+      .optional()
+      .describe(
+        "Check each action that changes something (click, type, key press, navigation, file write) with Sai's step verifier before it runs, and stop the block at an action it refuses (error.kind blocked). Each check is a billed model call. To run one call anyway, add `verify: false` to that call's arguments in the code.",
+      ),
+    intent: z
+      .string()
+      .max(2000)
+      .optional()
+      .describe(
+        'What the block is for, e.g. "Read the title of the top story on Hacker News". With verify, each action is judged against it and against the action\'s own `intent` argument.',
+      ),
   },
   sai_control_interrupt: {
     machine_id: z.string().min(1).describe('Machine whose running block should stop.'),
@@ -114,7 +130,10 @@ export const controlToolDescriptions: Record<keyof typeof controlToolSchemas, st
     'Run one Simulang block on the computer you control. Returns { result, logs, error?, variables, duration_ms } and, when the block ' +
     'took a screenshot (machine.pageContent(), page/app snapshot or screenshot()), that screenshot as an image. ' +
     'Variables persist between blocks (use `var`). Prefer page.snapshot()/app.snapshot() refs over pixel clicks. ' +
-    'error.kind: exception | timeout | interrupted. ' +
+    'error.kind: exception | timeout | interrupted | blocked. ' +
+    'With verify: true, Sai checks each action that changes something before it runs; blocked means it refused one: ' +
+    'error.blocked says which call and why, nothing after it ran, and the screenshot is the screen it judged. ' +
+    "If the action is right, run it again with `verify: false` in that call's arguments. verification counts the checks. " +
     'If control has ended (closed, idle, taken by a Sai task, or the computer stopped answering) it fails with ' +
     '410 control_closed and a reason: call sai_control_open again for a fresh lease.\n\n' +
     'Quick reference: `await machine.exec({ command })`, `var page = await machine.browser.newtab(url)`, ' +
@@ -185,7 +204,13 @@ export function registerControlTools(
     async (args) => {
       try {
         const timeoutMs = (args.timeout_s ?? EXEC_DEFAULT_S) * 1000
-        return execToolResult(await api.controlExec(args.machine_id, args.code, timeoutMs))
+        return execToolResult(
+          await api.controlExec(args.machine_id, args.code, {
+            timeoutMs,
+            verify: args.verify,
+            intent: args.intent,
+          }),
+        )
       } catch (err) {
         return fail(err)
       }

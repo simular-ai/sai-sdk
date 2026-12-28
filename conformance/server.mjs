@@ -484,7 +484,7 @@ class Fake {
       return { status: 204 }
     }
     if (/^POST \/v1\/machines\/[^/]+\/control\/exec$/.test(route))
-      return ok(this.exec(body.code ?? ''))
+      return ok(this.exec(body.code ?? '', body.verify === true))
     if (/^POST \/v1\/machines\/[^/]+\/control\/interrupt$/.test(route))
       return ok({ interrupted: false })
 
@@ -667,8 +667,10 @@ class Fake {
   }
 
   /** A Simulang block: what the docs' helpers send, answered with a plausible result. */
-  exec(code) {
+  exec(code, verify = false) {
     const base = { logs: [], error: null, variables: [], durationMs: 12 }
+    // With verify, the verifier let every action run.
+    if (verify) base.verification = { checked: 1, skipped: 0, unchecked: 0 }
     if (code.includes('machine.exec('))
       return { ...base, result: { stdout: 'hello\n', stderr: '', exitCode: 0, timedOut: false } }
     if (code.includes('machine.readFile(')) return { ...base, result: 'hello' }

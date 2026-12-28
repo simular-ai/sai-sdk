@@ -226,9 +226,26 @@ With TypeScript 5.2+ and a runtime that supports explicit resource management, `
 closes it for you.
 
 `exec()` resolves with an `ExecResult`; a block that threw still resolves, so check `r.error`
-(`exception`, `timeout`, `interrupted`). Use `var`, not `let`/`const`, for values the next block needs.
+(`exception`, `timeout`, `interrupted`, or `blocked` with `verify`). Use `var`, not `let`/`const`, for values the next block needs.
 `lease.screenshot()` grabs the whole screen; it needs the computer's screen-capture service, and where that is
 off it throws `BlockError`.
+
+### Check each action before it runs
+
+`verify: true` has Sai's step verifier check each action that changes something (a click, typing, a key
+press, going to a page, writing a file) before it runs. When it refuses one, nothing from that call on
+runs: `r.error.kind` is `blocked`, `r.error.blocked` names the call and says why, and the screenshot is the screen it
+judged. `intent` tells the verifier what the block is for. Each check is a billed model call.
+
+```ts
+const r = await lease.exec(code, { verify: true, intent: 'Read the title of the top story' })
+if (r.error?.kind === 'blocked') console.log(r.error.message, r.error.blocked?.call)
+console.log(r.verification) // { checked, skipped, unchecked, uncheckedReason }
+```
+
+If you are sure a refused call is right, add `verify: false` to that call's own arguments in the
+Simulang code, e.g. `await page.click({ ref: 'e12', intent: 'Open the story', verify: false })`, and
+run it again. `run()` takes the same options.
 
 ## Learn code from turns (research preview)
 

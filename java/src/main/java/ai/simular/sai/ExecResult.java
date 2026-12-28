@@ -10,6 +10,7 @@ import java.util.Map;
  * @param result what the block's last expression evaluated to, as JSON
  * @param screenshot the screenshot the block captured (page/app snapshot, pageContent), decoded
  * @param screenshotMimeType {@code image/jpeg} or {@code image/png}
+ * @param verification what the step verifier did; only when the block was sent with {@code verify}
  */
 public record ExecResult(
     Object result,
@@ -20,8 +21,34 @@ public record ExecResult(
     boolean screenshotOmitted,
     List<Map<String, Object>> variables,
     long durationMs,
+    ExecVerification verification,
     boolean ok,
     Map<String, Object> raw) {
+
+  public ExecResult(
+      Object result,
+      List<String> logs,
+      ExecError error,
+      byte[] screenshot,
+      String screenshotMimeType,
+      boolean screenshotOmitted,
+      List<Map<String, Object>> variables,
+      long durationMs,
+      boolean ok,
+      Map<String, Object> raw) {
+    this(
+        result,
+        logs,
+        error,
+        screenshot,
+        screenshotMimeType,
+        screenshotOmitted,
+        variables,
+        durationMs,
+        null,
+        ok,
+        raw);
+  }
 
   static ExecResult parse(Map<String, Object> d) {
     Map<String, Object> obs = Json.obj(d.get("observations"));
@@ -33,7 +60,10 @@ public record ExecResult(
         err == null
             ? null
             : new ExecError(
-                Json.str(err.get("kind"), ""), Json.str(err.get("message"), ""), Json.str(err.get("stack")));
+                Json.str(err.get("kind"), ""),
+                Json.str(err.get("message"), ""),
+                Json.str(err.get("stack")),
+                ExecBlocked.parse(err.get("blocked")));
     return new ExecResult(
         d.get("result"),
         Json.strings(d.get("logs")),
@@ -43,6 +73,7 @@ public record ExecResult(
         Json.truthy(obs.get("screenshotOmitted")),
         Json.objects(d.get("variables")),
         Json.lng(d.get("durationMs")),
+        ExecVerification.parse(d.get("verification")),
         error == null,
         d);
   }

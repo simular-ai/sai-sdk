@@ -369,12 +369,12 @@ async function callTurn(t: Turn, method: string, a: Args): Promise<unknown> {
 async function callLease(l: ControlLease, method: string, a: Args): Promise<unknown> {
   switch (method) {
     case 'exec':
-      return l.exec(a.code as string, opts(a, 'timeout_ms'))
+      return l.exec(a.code as string, opts(a, 'timeout_ms', 'verify', 'intent'))
     case 'run':
       return l.run(
         a.learned as string,
         (a.inputs ?? {}) as Record<string, string>,
-        opts(a, 'timeout_ms'),
+        opts(a, 'timeout_ms', 'verify', 'intent'),
       )
     case 'shell':
       return l.shell(a.command as string, opts(a, 'cwd', 'timeout_ms'))

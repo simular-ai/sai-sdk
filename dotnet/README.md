@@ -183,9 +183,26 @@ await using (var lease = await sai.Control.OpenAsync(pc))
 ```
 
 `ExecAsync()` returns an `ExecResult`; a block that threw still returns, so check `r.Error`
-(`exception`, `timeout`, `interrupted`). Use `var`, not `let`/`const`, for values the next block needs.
+(`exception`, `timeout`, `interrupted`, or `blocked` with `verify`). Use `var`, not `let`/`const`, for values the next block needs.
 `lease.ScreenshotAsync()` grabs the whole screen; where the computer's screen-capture service is off
 it throws `BlockException`.
+
+### Check each action before it runs
+
+`verify: true` has Sai's step verifier check each action that changes something (a click, typing, a key
+press, going to a page, writing a file) before it runs. When it refuses one, nothing from that call on
+runs: `r.Error.Kind` is `blocked`, `r.Error.Blocked` names the call and says why, and the screenshot is the screen it
+judged. `intent` tells the verifier what the block is for. Each check is a billed model call.
+
+```csharp
+var r = await lease.ExecAsync(code, verify: true, intent: "Read the title of the top story");
+if (r.Error?.Kind == "blocked") Console.WriteLine($"{r.Error.Message} {r.Error.Blocked?.Call}");
+// r.Verification: Checked, Skipped, Unchecked, UncheckedReason
+```
+
+If you are sure a refused call is right, add `verify: false` to that call's own arguments in the
+Simulang code, e.g. `await page.click({ ref: 'e12', intent: 'Open the story', verify: false })`, and
+run it again. `RunAsync()` takes the same options.
 
 ## Learn code from turns (research preview)
 

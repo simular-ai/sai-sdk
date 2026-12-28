@@ -23,6 +23,7 @@
               "screenshot_omitted": false,
               "variables": [{ "name": "x", "type": "number" }],
               "duration_ms": 12,
+              "verification": { "$absent": true },
               "ok": true
             }
           }
@@ -35,7 +36,12 @@
               "ok": false,
               "result": null,
               "screenshot": null,
-              "error": { "kind": "exception", "message": "boom", "stack": null }
+              "error": {
+                "kind": "exception",
+                "message": "boom",
+                "stack": null,
+                "blocked": { "$absent": true }
+              }
             }
           }
         },
@@ -299,6 +305,186 @@
             "json": { "code": "async function main(p) { return p }\nawait main({})" }
           },
           "response": { "json": { "result": {}, "logs": [], "durationMs": 1 } }
+        }
+      ]
+    },
+    {
+      "id": "control.verify",
+      "doc": "exec() and run() send verify and intent only when given. An action the step verifier refused ends the block: a result with error.kind blocked and error.blocked, not an exception. verification counts what the verifier did.",
+      "steps": [
+        { "call": "control.open", "args": { "machine": "m_1" }, "save": "lease" },
+        {
+          "call": "lease.exec",
+          "args": {
+            "code": "await page.click({ ref: 'e12', intent: 'Open the login page' })",
+            "verify": true,
+            "intent": "Read the title of the top story on Hacker News"
+          },
+          "expect": {
+            "result": {
+              "ok": false,
+              "result": null,
+              "error": {
+                "kind": "blocked",
+                "message": "The step verifier stopped page.click({\"ref\":\"e12\"}) before it ran: it opens the login page, which the block's intent does not need. Nothing after it ran. If the action is right, pass verify: false in that call's arguments.",
+                "stack": null,
+                "blocked": {
+                  "call": "page.click({\"ref\":\"e12\"})",
+                  "intent": "Open the login page",
+                  "reason": "It opens the login page, which reading a title does not need.",
+                  "rule": "off_task",
+                  "score": 0.9,
+                  "threshold": 0.5
+                }
+              },
+              "screenshot": { "$base64": "/9j/4A==" },
+              "verification": {
+                "checked": 1,
+                "skipped": 1,
+                "unchecked": 0,
+                "unchecked_reason": null
+              }
+            }
+          }
+        },
+        {
+          "call": "lease.exec",
+          "args": { "code": "await page.click({ ref: 'e3' })", "verify": true },
+          "expect": {
+            "result": {
+              "ok": true,
+              "result": null,
+              "verification": {
+                "checked": 0,
+                "skipped": 0,
+                "unchecked": 1,
+                "unchecked_reason": "No credits left."
+              }
+            }
+          }
+        },
+        {
+          "call": "lease.run",
+          "args": {
+            "learned": "async function main(p) { return p }",
+            "inputs": { "n": 3 },
+            "verify": true,
+            "intent": "Read the title of the top story on Hacker News"
+          },
+          "expect": {
+            "result": {
+              "ok": true,
+              "result": { "n": 3 },
+              "verification": {
+                "checked": 2,
+                "skipped": 0,
+                "unchecked": 0,
+                "unchecked_reason": null
+              }
+            }
+          }
+        },
+        {
+          "call": "lease.exec",
+          "args": { "code": "1", "intent": "Read the title of the top story on Hacker News" },
+          "expect": { "result": { "ok": true, "result": 1, "verification": { "$absent": true } } }
+        }
+      ],
+      "exchanges": [
+        {
+          "request": { "method": "POST", "path": "/v1/machines/m_1/control" },
+          "response": { "json": { "machineId": "m_1", "expiresAfterIdleSec": 600 } }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/machines/m_1/control/exec",
+            "json": {
+              "code": "await page.click({ ref: 'e12', intent: 'Open the login page' })",
+              "verify": true,
+              "intent": "Read the title of the top story on Hacker News"
+            }
+          },
+          "response": {
+            "json": {
+              "logs": [],
+              "error": {
+                "kind": "blocked",
+                "message": "The step verifier stopped page.click({\"ref\":\"e12\"}) before it ran: it opens the login page, which the block's intent does not need. Nothing after it ran. If the action is right, pass verify: false in that call's arguments.",
+                "blocked": {
+                  "call": "page.click({\"ref\":\"e12\"})",
+                  "intent": "Open the login page",
+                  "reason": "It opens the login page, which reading a title does not need.",
+                  "rule": "off_task",
+                  "score": 0.9,
+                  "threshold": 0.5
+                }
+              },
+              "observations": { "screenshot": { "base64": "/9j/4A==", "mimeType": "image/jpeg" } },
+              "variables": [],
+              "durationMs": 2400,
+              "verification": { "checked": 1, "skipped": 1, "unchecked": 0 }
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/machines/m_1/control/exec",
+            "json": { "code": "await page.click({ ref: 'e3' })", "verify": true }
+          },
+          "response": {
+            "json": {
+              "result": null,
+              "logs": [],
+              "observations": {},
+              "variables": [],
+              "durationMs": 900,
+              "verification": {
+                "checked": 0,
+                "skipped": 0,
+                "unchecked": 1,
+                "uncheckedReason": "No credits left."
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/machines/m_1/control/exec",
+            "json": {
+              "code": "async function main(p) { return p }\nawait main({\"n\":3})",
+              "verify": true,
+              "intent": "Read the title of the top story on Hacker News"
+            }
+          },
+          "response": {
+            "json": {
+              "result": { "n": 3 },
+              "logs": [],
+              "observations": {},
+              "variables": [],
+              "durationMs": 1800,
+              "verification": { "checked": 2, "skipped": 0, "unchecked": 0 }
+            }
+          }
+        },
+        {
+          "request": {
+            "method": "POST",
+            "path": "/v1/machines/m_1/control/exec",
+            "json": { "code": "1", "intent": "Read the title of the top story on Hacker News" }
+          },
+          "response": {
+            "json": {
+              "result": 1,
+              "logs": [],
+              "observations": {},
+              "variables": [],
+              "durationMs": 1
+            }
+          }
         }
       ]
     }

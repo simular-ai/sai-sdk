@@ -334,8 +334,39 @@ public sealed record TrajectoryStep(
         d.Str("rationale"), d.Str("error"), d.Truthy("screenshot"), d);
 }
 
-/// <summary>Why a block failed: <see cref="Kind"/> is <c>exception</c>, <c>timeout</c> or <c>interrupted</c>.</summary>
-public sealed record ExecError(string Kind, string Message, string? Stack);
+/// <summary>
+/// Why a block failed: <see cref="Kind"/> is <c>exception</c>, <c>timeout</c>, <c>interrupted</c>, or
+/// <c>blocked</c> (the step verifier refused an action; only with <c>verify</c>). On <c>blocked</c>,
+/// <see cref="Blocked"/> is the refused action and the result's screenshot is the screen the verifier judged.
+/// </summary>
+public sealed record ExecError(string Kind, string Message, string? Stack, ExecBlocked? Blocked = null);
+
+/// <summary>
+/// The action the step verifier refused. It did not run, nor did anything after it. <see cref="Call"/> is
+/// the call, e.g. <c>page.click({"ref":"e12"})</c>; <see cref="Intent"/> the call's own <c>intent</c>;
+/// <see cref="Reason"/> why, in one sentence; <see cref="Rule"/> the rule it named, e.g. <c>off_task</c>;
+/// <see cref="Score"/> how sure the verifier was that the action is wrong, from 0 to 1; <see cref="Threshold"/>
+/// the score at which it refuses.
+/// </summary>
+public sealed record ExecBlocked(string Call, string? Intent, string? Reason, string? Rule, double Score, double Threshold)
+{
+    internal static ExecBlocked? Parse(JsonElement b) => b.IsObject()
+        ? new(b.Str("call") ?? "", b.Str("intent"), b.Str("reason"), b.Str("rule"), b.Num("score") ?? 0, b.Num("threshold") ?? 0)
+        : null;
+}
+
+/// <summary>
+/// What the step verifier did in a block sent with <c>verify</c>. Scrolls and pointer moves are not checked.
+/// <see cref="Checked"/>: actions it checked and let run. <see cref="Skipped"/>: actions the code ran with
+/// <c>verify: false</c>. <see cref="Unchecked"/>: actions that ran without a check because the check could not
+/// be made (e.g. no credits left), with <see cref="UncheckedReason"/> for the first.
+/// </summary>
+public sealed record ExecVerification(int Checked, int Skipped, int Unchecked, string? UncheckedReason)
+{
+    internal static ExecVerification? Parse(JsonElement v) => v.IsObject()
+        ? new(v.Int("checked") ?? 0, v.Int("skipped") ?? 0, v.Int("unchecked") ?? 0, v.Str("uncheckedReason"))
+        : null;
+}
 
 /// <summary>What one Simulang block returned. A block that threw is still a result: check <see cref="Error"/>.</summary>
 public sealed record ExecResult(
@@ -344,16 +375,24 @@ public sealed record ExecResult(
 {
     public bool Ok => Error is null;
 
+    /// <summary>What the step verifier did; only when the block was sent with <c>verify</c>.</summary>
+    public ExecVerification? Verification { get; init; }
+
     internal static ExecResult Parse(JsonElement d)
     {
         var obs = d.Obj("observations");
         var shot = obs.Obj("screenshot");
         var b64 = shot.Str("base64");
         var err = d.Get("error");
-        var error = err.Truthy() ? new ExecError(err.Str("kind") ?? "", err.Str("message") ?? "", err.Str("stack")) : null;
+        var error = err.Truthy()
+            ? new ExecError(err.Str("kind") ?? "", err.Str("message") ?? "", err.Str("stack"), ExecBlocked.Parse(err.Get("blocked")))
+            : null;
         return new(
             d.Opaque("result"), d.Strings("logs"), error, string.IsNullOrEmpty(b64) ? null : Convert.FromBase64String(b64),
-            shot.Str("mimeType"), obs.Truthy("screenshotOmitted"), d.Arr("variables").ToList(), d.Num("durationMs") ?? 0, d);
+            shot.Str("mimeType"), obs.Truthy("screenshotOmitted"), d.Arr("variables").ToList(), d.Num("durationMs") ?? 0, d)
+        {
+            Verification = ExecVerification.Parse(d.Get("verification")),
+        };
     }
 }
 

@@ -190,6 +190,25 @@ try (ControlLease lease = sai.control().open(pc)) {
 not `let`/`const`, for values the next block needs. `lease.screenshot()` grabs the whole screen and
 throws `BlockException` where the screen-capture service is off.
 
+### Check each action before it runs
+
+`new ExecOptions().verify(true)` has Sai's step verifier check each action that changes something (a click, typing, a key
+press, going to a page, writing a file) before it runs. When it refuses one, nothing from that call on
+runs: `r.error().kind()` is `blocked`, `r.error().blocked()` names the call and says why, and the screenshot is the screen it
+judged. `.intent(...)` tells the verifier what the block is for. Each check is a billed model call.
+
+```java
+ExecResult r = lease.exec(code, new ExecOptions().verify(true).intent("Read the title of the top story"));
+if (r.error() != null && r.error().kind().equals("blocked")) {
+  System.out.println(r.error().message() + " " + r.error().blocked().call());
+}
+// r.verification(): checked, skipped, unchecked, uncheckedReason
+```
+
+If you are sure a refused call is right, add `verify: false` to that call's own arguments in the
+Simulang code, e.g. `await page.click({ ref: 'e12', intent: 'Open the story', verify: false })`, and
+run it again. `run()` takes the same options.
+
 ## Learn code from turns (research preview)
 
 ```java
