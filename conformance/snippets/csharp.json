@@ -1,8 +1,6 @@
 {
   "source": {
-    "repo": "simular-ai/sai-platform",
-    "ref": "main",
-    "commit": "e9e62c32067d45d5af72c5f7aa4a5d29cbb3c54e"
+    "docs": "/Users/simularai/Projects/simular/sai-platform-wt-verify/src/docs/content"
   },
   "snippets": [
     {
@@ -35,7 +33,7 @@
     },
     {
       "file": "api-reference/authentication.md",
-      "line": 71,
+      "line": 69,
       "title": "Check a key",
       "context": "",
       "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar me = await sai.Auth.CheckAsync();\nConsole.WriteLine($\"{me.UserId} {me.AuthType}\"); // apiKey"
@@ -56,21 +54,28 @@
     },
     {
       "file": "api-reference/control.md",
-      "line": 335,
+      "line": 338,
+      "title": "Run a block with checks",
+      "context": "",
+      "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nawait using var lease = await sai.Control.OpenAsync(\"m_7f2a\");\nvar r = await lease.ExecAsync(\n    \"await page.click({ ref: 'e5', intent: 'open the top story' })\",\n    verify: true,\n    intent: \"Read the title of the top story on Hacker News\");\nif (r.Error?.Kind == \"blocked\") Console.WriteLine(r.Error.Message);"
+    },
+    {
+      "file": "api-reference/control.md",
+      "line": 474,
       "title": "Interrupt the running block",
       "context": "",
       "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar lease = await sai.Control.OpenAsync(\"m_7f2a\");\nConsole.WriteLine(await lease.InterruptAsync());"
     },
     {
       "file": "api-reference/control.md",
-      "line": 417,
+      "line": 556,
       "title": "Read the lease",
       "context": "",
       "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar lease = await sai.Control.OpenAsync(\"m_7f2a\");\nConsole.WriteLine(await lease.GetAsync());"
     },
     {
       "file": "api-reference/control.md",
-      "line": 501,
+      "line": 640,
       "title": "Close the lease",
       "context": "",
       "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar lease = await sai.Control.OpenAsync(\"m_7f2a\");\nawait lease.CloseAsync();"
@@ -98,49 +103,49 @@
     },
     {
       "file": "api-reference/learn.md",
-      "line": 104,
+      "line": 106,
       "title": "Learn code from a turn",
       "context": "",
       "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar learned = await sai.Learn.CreateAsync([\"turn_vzjz62w7j7jvOilZ6zBL\"], new LearnOptions\n{\n    TaskTemplate =\n        \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n});\nConsole.WriteLine(learned.Code);"
     },
     {
       "file": "api-reference/learn.md",
-      "line": 317,
+      "line": 321,
       "title": "Run learned code in a lease",
       "context": "",
       "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar learned = await sai.Learn.GetAsync(\"learn_3Fq9cT1kZ0aJ\");\nawait using var lease = await sai.Control.OpenAsync(\"m_7f2a\");\nvar r = await lease.RunAsync(\n    learned,\n    new Dictionary<string, object> { [\"newsSite\"] = \"TechCrunch\", [\"topic\"] = \"Fintech\", [\"fileName\"] = \"techcrunch_fintech.txt\" },\n    timeout: TimeSpan.FromMinutes(5));\nConsole.WriteLine(r.Result);"
     },
     {
       "file": "api-reference/learn.md",
-      "line": 452,
+      "line": 458,
       "title": "Start a learn job from a task",
       "context": "",
-      "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar job = await sai.Learn.CreateAsync([], new LearnOptions\n{\n    TaskTemplate =\n        \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    Inputs = new Dictionary<string, object> { [\"newsSite\"] = \"TechCrunch\", [\"topic\"] = \"AI\", [\"fileName\"] = \"techcrunch_headlines.txt\" },\n    Criteria =\n        \"techcrunch_headlines.txt is saved and holds, one per line, the headlines of the AI articles TechCrunch published today\",\n    MaxIterations = 3,\n    Rollouts = 3,\n});\nvar done = await sai.Learn.WaitAsync(job);\nConsole.WriteLine($\"{done.Status} {done.TestResult} {done.Code}\");"
+      "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar job = await sai.Learn.CreateAsync([], new LearnOptions\n{\n    TaskTemplate =\n        \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    Inputs = new Dictionary<string, object> { [\"newsSite\"] = \"TechCrunch\", [\"topic\"] = \"AI\", [\"fileName\"] = \"techcrunch_headlines.txt\" },\n    Criteria =\n        \"techcrunch_headlines.txt is saved and holds only the headlines of the AI articles TechCrunch published today, one per line, with no text left from earlier runs\",\n    MaxIterations = 3,\n    Rollouts = 3,\n});\nvar done = await sai.Learn.WaitAsync(job);\nConsole.WriteLine($\"{done.Status} {done.TestResult} {done.Code}\");"
     },
     {
       "file": "api-reference/learn.md",
-      "line": 547,
+      "line": 555,
       "title": "Read a learn job",
       "context": "",
       "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar job = await sai.Learn.GetAsync(\"learn_LIEHFGsRU4H3\");\nConsole.WriteLine($\"{job.Status} {job.Progress}\");"
     },
     {
       "file": "api-reference/learn.md",
-      "line": 663,
+      "line": 672,
       "title": "Read a run of a learn job",
       "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar job = await sai.Learn.GetAsync(\"learn_LIEHFGsRU4H3\");\nConsole.WriteLine($\"{job.Status} {job.Progress}\");",
       "code": "var run = await sai.Learn.RolloutAsync(\"learn_LIEHFGsRU4H3\", 1, 2);\nConsole.WriteLine($\"{run.Run} {run.Judgement}\");"
     },
     {
       "file": "api-reference/learn.md",
-      "line": 698,
+      "line": 707,
       "title": "Cancel a learn job",
       "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar job = await sai.Learn.GetAsync(\"learn_LIEHFGsRU4H3\");\nConsole.WriteLine($\"{job.Status} {job.Progress}\");",
       "code": "await sai.Learn.CancelAsync(\"learn_LIEHFGsRU4H3\");"
     },
     {
       "file": "api-reference/learn.md",
-      "line": 777,
+      "line": 786,
       "title": "Read a learn result",
       "context": "",
       "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar learned = await sai.Learn.GetAsync(\"learn_3Fq9cT1kZ0aJ\");\nConsole.WriteLine(learned.Status);"
@@ -154,7 +159,7 @@
     },
     {
       "file": "api-reference/machines.md",
-      "line": 240,
+      "line": 248,
       "title": "Watch a computer's screen",
       "context": "",
       "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar live = await sai.Machines.LiveAsync(\"m_7f2a\");\nConsole.WriteLine(live);"
@@ -259,14 +264,14 @@
     },
     {
       "file": "concepts/learned-code.md",
-      "line": 354,
+      "line": 335,
       "title": "Learn a reliable function from a task",
       "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\nvar session = await sai.Sessions.CreateAsync(machine: pc);\nvar turn = await session.SendAsync(\n    \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    new SendOptions\n    {\n        Inputs = new Dictionary<string, object> { [\"newsSite\"] = \"TechCrunch\", [\"topic\"] = \"AI\", [\"fileName\"] = \"techcrunch_headlines.txt\" },\n        RecordTrajectory = true,\n    });\nConsole.WriteLine(turn.Id);",
-      "code": "var job = await sai.Learn.CreateAsync([], new LearnOptions\n{\n    TaskTemplate =\n        \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    Inputs = new Dictionary<string, object> { [\"newsSite\"] = \"TechCrunch\", [\"topic\"] = \"AI\", [\"fileName\"] = \"techcrunch_headlines.txt\" },\n    Criteria =\n        \"techcrunch_headlines.txt is saved and holds, one per line, the headlines of the AI articles TechCrunch published today\",\n    MaxIterations = 3,\n    Rollouts = 3,\n    // Before the agent run and before every run: close the browser tabs and Notepad.\n    Reset = Reset.Code(\"\"\"\n        for (const t of await machine.browser.listTabs()) await machine.browser.closeTab(t.tabId)\n        for (const w of await machine.getWindow(\"Notepad\")) await w.close()\n        \"\"\"),\n});\nvar done = await sai.Learn.WaitAsync(job);\nConsole.WriteLine(done.TestResult); // passed 3 of 3 runs, on these inputs\nConsole.WriteLine(done.Code);"
+      "code": "var job = await sai.Learn.CreateAsync([], new LearnOptions\n{\n    TaskTemplate =\n        \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    Inputs = new Dictionary<string, object> { [\"newsSite\"] = \"TechCrunch\", [\"topic\"] = \"AI\", [\"fileName\"] = \"techcrunch_headlines.txt\" },\n    Criteria =\n        \"techcrunch_headlines.txt is saved and holds only the headlines of the AI articles TechCrunch published today, one per line, with no text left from earlier runs\",\n    MaxIterations = 3,\n    Rollouts = 3,\n});\nvar done = await sai.Learn.WaitAsync(job);\nConsole.WriteLine(done.TestResult); // passed 3 of 3 runs, on these inputs\nConsole.WriteLine(done.Code);"
     },
     {
       "file": "concepts/sessions.md",
-      "line": 132,
+      "line": 130,
       "title": "List sessions",
       "context": "",
       "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\nforeach (var s in await sai.Sessions.ListAsync(machine: pc)) Console.WriteLine($\"{s.Id} {s.Title} {s.Active}\");"
@@ -294,42 +299,42 @@
     },
     {
       "file": "organisations/orgs.md",
-      "line": 196,
+      "line": 195,
       "title": "This month's usage, by Tenant",
       "context": "",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions\n{\n    ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\"),\n    OrgId = Environment.GetEnvironmentVariable(\"SAI_ORG_ID\"),\n});\nvar usage = await org.Usage.GetAsync(granularity: \"month\", from: \"2026-10\", to: \"2026-10\");\nforeach (var tenant in usage.Totals.ByTenant.Values)\n{\n    Console.WriteLine($\"{tenant.Name} {tenant.CostCents}\");\n}"
     },
     {
       "file": "organisations/session-spend.md",
-      "line": 104,
+      "line": 103,
       "title": "List a Tenant's session spend for October",
       "context": "",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions\n{\n    ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\"),\n    OrgId = Environment.GetEnvironmentVariable(\"SAI_ORG_ID\"),\n});\nstring? cursor = null;\ndo\n{\n    var page = await org.Usage.SessionsAsync(\"Xk2p9QzR4tLm8vNa3bCd\", from: \"2026-10-01\", to: \"2026-10-31\", cursor: cursor);\n    foreach (var s in page.Sessions) Console.WriteLine($\"{s.SessionId} {s.Title} {s.CostUsd}\");\n    cursor = page.NextCursor;\n} while (cursor is not null);"
     },
     {
       "file": "organisations/session-spend.md",
-      "line": 285,
+      "line": 282,
       "title": "Look up two sessions' spend",
       "context": "",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions\n{\n    ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\"),\n    OrgId = Environment.GetEnvironmentVariable(\"SAI_ORG_ID\"),\n});\nvar page = await org.Usage.SessionsAsync(\"Xk2p9QzR4tLm8vNa3bCd\", sessionIds: [\"cs_01HZY\", \"cs_01J0A\"]);\nforeach (var s in page.Sessions)\n{\n    if (s.CostUsd is null)\n    {\n        Console.WriteLine($\"{s.SessionId} can't be read in full right now\");\n        continue;\n    }\n    Console.WriteLine($\"{s.SessionId} {s.CostUsd} {s.Settled}\");\n}\nConsole.WriteLine(page.AsOf);"
     },
     {
       "file": "organisations/tenant-machines.md",
-      "line": 207,
+      "line": 229,
       "title": "List a Tenant's machines",
       "context": "",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions { ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\") });\nforeach (var machine in await org.TenantMachines.ListAsync(\"Xk2p9QzR4tLm8vNa3bCd\"))\n{\n    Console.WriteLine($\"{machine.Id} {machine.Name} {machine.State}\");\n}"
     },
     {
       "file": "organisations/tenant-machines.md",
-      "line": 314,
+      "line": 342,
       "title": "Get a Tenant machine",
       "context": "",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions { ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\") });\nvar machine = await org.TenantMachines.GetAsync(\"Xk2p9QzR4tLm8vNa3bCd\", \"tm_5a1f0c9e2b7d4e6a8c3f1b2d\");"
     },
     {
       "file": "organisations/tenant-machines.md",
-      "line": 388,
+      "line": 416,
       "title": "Revoke a Tenant machine",
       "context": "",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions { ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\") });\nawait org.TenantMachines.RevokeAsync(\"Xk2p9QzR4tLm8vNa3bCd\", \"tm_5a1f0c9e2b7d4e6a8c3f1b2d\");"
@@ -357,105 +362,105 @@
     },
     {
       "file": "organisations/tenants.md",
-      "line": 127,
+      "line": 129,
       "title": "Create a Tenant",
       "context": "",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions { ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\") });\nvar tenant = await org.Tenants.CreateAsync(\n    \"Riverside Clinic\",\n    externalId: \"clinic-4821\",\n    metadata: new Dictionary<string, string> { [\"plan\"] = \"pro\" });\nConsole.WriteLine(tenant.Id);"
     },
     {
       "file": "organisations/tenants.md",
-      "line": 259,
+      "line": 261,
       "title": "List active Tenants",
       "context": "",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions { ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\") });\nstring? cursor = null;\ndo\n{\n    var page = await org.Tenants.ListAsync(status: \"active\", limit: 50, cursor: cursor);\n    foreach (var tenant in page.Tenants) Console.WriteLine($\"{tenant.Id} {tenant.Name}\");\n    cursor = page.NextCursor;\n} while (cursor is not null);"
     },
     {
       "file": "organisations/tenants.md",
-      "line": 358,
+      "line": 360,
       "title": "Find a Tenant by your own id",
       "context": "",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions { ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\") });\nvar page = await org.Tenants.ListAsync(externalId: \"clinic-4821\");\nvar tenant = page.Tenants.FirstOrDefault();"
     },
     {
       "file": "organisations/tenants.md",
-      "line": 429,
+      "line": 431,
       "title": "Get a Tenant",
       "context": "",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions { ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\") });\nvar tenant = await org.Tenants.GetAsync(\"Xk2p9QzR4tLm8vNa3bCd\");"
     },
     {
       "file": "organisations/tenants.md",
-      "line": 516,
+      "line": 518,
       "title": "Rename a Tenant and replace its metadata",
       "context": "",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions { ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\") });\nvar tenant = await org.Tenants.UpdateAsync(\"Xk2p9QzR4tLm8vNa3bCd\", new TenantUpdate\n{\n    Name = \"Riverside Clinic East\",\n    Metadata = new Dictionary<string, string> { [\"plan\"] = \"enterprise\" },\n});"
     },
     {
       "file": "organisations/tenants.md",
-      "line": 655,
+      "line": 671,
       "title": "Disable a Tenant",
       "context": "",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions { ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\") });\nvar tenant = await org.Tenants.UpdateAsync(\"Xk2p9QzR4tLm8vNa3bCd\", new TenantUpdate { Status = \"disabled\" });"
     },
     {
       "file": "organisations/tenants.md",
-      "line": 729,
+      "line": 745,
       "title": "Delete a Tenant",
       "context": "",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions { ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\") });\nawait org.Tenants.DeleteAsync(\"Xk2p9QzR4tLm8vNa3bCd\");"
     },
     {
       "file": "quickstart.md",
-      "line": 109,
+      "line": 105,
       "title": "List your computers",
       "context": "",
       "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nforeach (var machine in await sai.Machines.ListAsync())\n{\n    Console.WriteLine($\"{machine.Id} {machine.Name} {machine.Kind} {machine.Online}\");\n}"
     },
     {
       "file": "quickstart.md",
-      "line": 198,
+      "line": 194,
       "title": "Check your account",
       "context": "",
       "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nConsole.WriteLine(await sai.Account.GetAsync());"
     },
     {
       "file": "quickstart.md",
-      "line": 288,
+      "line": 284,
       "title": "Give Sai a task",
       "context": "",
       "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar session = await sai.Sessions.CreateAsync();\nvar turn = await session.SendAsync(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\nConsole.WriteLine($\"{turn.Id} {turn.Queued}\");"
     },
     {
       "file": "quickstart.md",
-      "line": 355,
+      "line": 351,
       "title": "Poll for events",
       "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar session = await sai.Sessions.CreateAsync();\nvar turn = await session.SendAsync(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\nConsole.WriteLine($\"{turn.Id} {turn.Queued}\");",
       "code": "// `turn` is what session.SendAsync() returned in step 4; EventsAsync() polls until the turn ends.\nawait foreach (var ev in turn.EventsAsync())\n{\n    Console.WriteLine($\"{ev.Kind} {ev.Text}\");\n}"
     },
     {
       "file": "quickstart.md",
-      "line": 455,
+      "line": 451,
       "title": "Answer an approval",
       "context": "",
       "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar session = sai.Sessions.Resume(\"cs_01HZY\");\nawait session.RespondAsync(\"ap_7Qw\", \"yes\");"
     },
     {
       "file": "quickstart.md",
-      "line": 634,
+      "line": 618,
       "title": "Learn code for a task",
       "context": "",
-      "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\nvar job = await sai.Learn.CreateAsync([], new LearnOptions\n{\n    TaskTemplate =\n        \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    Inputs = new Dictionary<string, object> { [\"newsSite\"] = \"TechCrunch\", [\"topic\"] = \"AI\", [\"fileName\"] = \"techcrunch_headlines.txt\" },\n    Criteria =\n        \"techcrunch_headlines.txt is saved and holds, one per line, the headlines of the AI articles TechCrunch published today\",\n    Reset = Reset.Code(\"\"\"\n        for (const t of await machine.browser.listTabs()) await machine.browser.closeTab(t.tabId)\n        for (const w of await machine.getWindow(\"Notepad\")) await w.close()\n        \"\"\"),\n    MaxIterations = 2,\n    Rollouts = 2,\n    Machine = pc,\n});\nvar done = await sai.Learn.WaitAsync(job);\nConsole.WriteLine($\"{done.Status} {done.TestResult?.Status}\");\nConsole.WriteLine(done.Code);"
+      "code": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\nvar job = await sai.Learn.CreateAsync([], new LearnOptions\n{\n    TaskTemplate =\n        \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    Inputs = new Dictionary<string, object> { [\"newsSite\"] = \"TechCrunch\", [\"topic\"] = \"AI\", [\"fileName\"] = \"techcrunch_headlines.txt\" },\n    Criteria =\n        \"techcrunch_headlines.txt is saved and holds only the headlines of the AI articles TechCrunch published today, one per line, with no text left from earlier runs\",\n    MaxIterations = 3,\n    Rollouts = 2,\n    Machine = pc,\n});\nvar done = await sai.Learn.WaitAsync(job);\nConsole.WriteLine($\"{done.Status} {done.TestResult?.Status}\");\nConsole.WriteLine(done.Code);"
     },
     {
       "file": "quickstart.md",
-      "line": 774,
+      "line": 750,
       "title": "Run the learned code",
-      "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\nvar job = await sai.Learn.CreateAsync([], new LearnOptions\n{\n    TaskTemplate =\n        \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    Inputs = new Dictionary<string, object> { [\"newsSite\"] = \"TechCrunch\", [\"topic\"] = \"AI\", [\"fileName\"] = \"techcrunch_headlines.txt\" },\n    Criteria =\n        \"techcrunch_headlines.txt is saved and holds, one per line, the headlines of the AI articles TechCrunch published today\",\n    Reset = Reset.Code(\"\"\"\n        for (const t of await machine.browser.listTabs()) await machine.browser.closeTab(t.tabId)\n        for (const w of await machine.getWindow(\"Notepad\")) await w.close()\n        \"\"\"),\n    MaxIterations = 2,\n    Rollouts = 2,\n    Machine = pc,\n});\nvar done = await sai.Learn.WaitAsync(job);\nConsole.WriteLine($\"{done.Status} {done.TestResult?.Status}\");\nConsole.WriteLine(done.Code);",
+      "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\nvar job = await sai.Learn.CreateAsync([], new LearnOptions\n{\n    TaskTemplate =\n        \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    Inputs = new Dictionary<string, object> { [\"newsSite\"] = \"TechCrunch\", [\"topic\"] = \"AI\", [\"fileName\"] = \"techcrunch_headlines.txt\" },\n    Criteria =\n        \"techcrunch_headlines.txt is saved and holds only the headlines of the AI articles TechCrunch published today, one per line, with no text left from earlier runs\",\n    MaxIterations = 3,\n    Rollouts = 2,\n    Machine = pc,\n});\nvar done = await sai.Learn.WaitAsync(job);\nConsole.WriteLine($\"{done.Status} {done.TestResult?.Status}\");\nConsole.WriteLine(done.Code);",
       "code": "// Continue from the code above.\nawait using var lease = await sai.Control.OpenAsync(pc);\nConsole.WriteLine((await lease.RunAsync(done)).Result);"
     },
     {
       "file": "quickstart.md",
-      "line": 848,
+      "line": 824,
       "title": "Run a task",
       "context": "",
       "code": "using Simular.Sai;\n\nvar session = await new SaiClient().Sessions.CreateAsync();\nvar result = await session.RunAsync(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\nConsole.WriteLine(result.Text);"
@@ -521,53 +526,53 @@
       "line": 186,
       "title": "Run, judge and repair on a computer",
       "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\n\nvar session = await sai.Sessions.CreateAsync(machine: pc);\nvar result = await session.RunAsync(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nConsole.WriteLine(result.Status); // idle, needs_approval or error\nConsole.WriteLine(result.Text); // Sai's answer\nConsole.WriteLine(result.Usage); // tokens and cost of this task",
-      "code": "var job = await sai.Learn.CreateAsync([], new LearnOptions\n{\n    TaskTemplate =\n        \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    Inputs = new Dictionary<string, object> { [\"newsSite\"] = \"TechCrunch\", [\"topic\"] = \"AI\", [\"fileName\"] = \"techcrunch_headlines.txt\" },\n    Machine = pc,\n    Criteria =\n        \"techcrunch_headlines.txt is saved and holds, one per line, the headlines of the AI articles TechCrunch published today\",\n    MaxIterations = 3, // up to 3 code versions; 0 (the default) only writes the code\n    Rollouts = 3, // each version must pass 3 runs in a row\n    Reset = Reset.Code(\"\"\"\n        for (const t of await machine.browser.listTabs()) await machine.browser.closeTab(t.tabId)\n        for (const w of await machine.getWindow(\"Notepad\")) await w.close()\n        \"\"\"),\n    ContinueWithAgent = true, // after a failed run, the agent finishes the task and the repair learns from it\n});\nvar done = await sai.Learn.WaitAsync(job); // can take an hour; pass timeout: to stop waiting\nConsole.WriteLine($\"{done.Status} {done.StopReason} {done.TestResult}\");\nConsole.WriteLine(done.Code); // the latest version\nforeach (var it in done.Iterations)\n{\n    Console.WriteLine($\"{it.Index} {it.Changes} {string.Join(\", \", it.Rollouts.Select(x => x.Verdict))}\");\n}\n\nvar run = await sai.Learn.RolloutAsync(job, 1, 1); // what one run returned and logged, and its judgement\nawait sai.Learn.CancelAsync(job); // stops at once and keeps the last complete results"
+      "code": "var job = await sai.Learn.CreateAsync([], new LearnOptions\n{\n    TaskTemplate =\n        \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    Inputs = new Dictionary<string, object> { [\"newsSite\"] = \"TechCrunch\", [\"topic\"] = \"AI\", [\"fileName\"] = \"techcrunch_headlines.txt\" },\n    Machine = pc,\n    Criteria =\n        \"techcrunch_headlines.txt is saved and holds only the headlines of the AI articles TechCrunch published today, one per line, with no text left from earlier runs\",\n    MaxIterations = 3, // up to 3 code versions; 0 (the default) only writes the code\n    Rollouts = 3, // each version must pass 3 runs in a row\n    ContinueWithAgent = true, // after a failed run, the agent finishes the task and the repair learns from it\n});\nvar done = await sai.Learn.WaitAsync(job); // can take an hour; pass timeout: to stop waiting\nConsole.WriteLine($\"{done.Status} {done.StopReason} {done.TestResult}\");\nConsole.WriteLine(done.Code); // the latest version\nforeach (var it in done.Iterations)\n{\n    Console.WriteLine($\"{it.Index} {it.Changes} {string.Join(\", \", it.Rollouts.Select(x => x.Verdict))}\");\n}\n\nvar run = await sai.Learn.RolloutAsync(job, 1, 1); // what one run returned and logged, and its judgement\nawait sai.Learn.CancelAsync(job); // stops at once and keeps the last complete results"
     },
     {
       "file": "sdks/dotnet.md",
-      "line": 219,
+      "line": 215,
       "title": "Drive a computer",
       "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\n\nvar session = await sai.Sessions.CreateAsync(machine: pc);\nvar result = await session.RunAsync(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nConsole.WriteLine(result.Status); // idle, needs_approval or error\nConsole.WriteLine(result.Text); // Sai's answer\nConsole.WriteLine(result.Usage); // tokens and cost of this task",
       "code": "await using (var lease = await sai.Control.OpenAsync(pc))\n{\n    Console.WriteLine((await lease.ShellAsync(\"hostname\")).Stdout);\n\n    await lease.WriteFileAsync(@\"C:\\data\\note.txt\", \"hello\");\n    Console.WriteLine(await lease.ReadFileAsync(@\"C:\\data\\note.txt\"));\n\n    var r = await lease.ExecAsync(\"\"\"\n        var page = await machine.browser.newtab('https://example.com')\n        var snap = await page.snapshot()\n        snap.title\n        \"\"\");\n    Console.WriteLine(r.Result); // Example Domain\n    await File.WriteAllBytesAsync($\"page.{r.ScreenshotMimeType!.Split('/')[1]}\", r.Screenshot!); // jpeg or png\n}"
     },
     {
       "file": "sdks/dotnet.md",
-      "line": 247,
+      "line": 243,
       "title": "Other calls",
       "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\n\nvar session = await sai.Sessions.CreateAsync(machine: pc);\nvar result = await session.RunAsync(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nConsole.WriteLine(result.Status); // idle, needs_approval or error\nConsole.WriteLine(result.Text); // Sai's answer\nConsole.WriteLine(result.Usage); // tokens and cost of this task",
       "code": "await sai.Account.GetAsync(); // plan and spendable credit\nawait sai.Models.ListAsync(); // models, with Allowed for this plan\nawait sai.Machines.LiveAsync(pc); // a link to the screen for a person, and a stream for your viewer; see Live view\nawait sai.Machines.RevokeLiveAsync(pc); // every LiveUrl stops working and its screen sessions end; returns how many"
     },
     {
       "file": "sdks/dotnet.md",
-      "line": 255,
+      "line": 250,
       "title": "Who the key is, and its sessions",
       "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\n\nvar session = await sai.Sessions.CreateAsync(machine: pc);\nvar result = await session.RunAsync(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nConsole.WriteLine(result.Status); // idle, needs_approval or error\nConsole.WriteLine(result.Text); // Sai's answer\nConsole.WriteLine(result.Usage); // tokens and cost of this task",
       "code": "await sai.Auth.CheckAsync(); // the user, and the Tenant and Organisation for a Tenant token\nawait sai.Sessions.ListAsync(machine: pc); // your sessions on the computer, any channel, most recent first"
     },
     {
       "file": "sdks/dotnet.md",
-      "line": 265,
+      "line": 259,
       "title": "Hand the screen to a person",
       "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\n\nvar session = await sai.Sessions.CreateAsync(machine: pc);\nvar result = await session.RunAsync(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nConsole.WriteLine(result.Status); // idle, needs_approval or error\nConsole.WriteLine(result.Text); // Sai's answer\nConsole.WriteLine(result.Usage); // tokens and cost of this task",
       "code": "var view = await sai.Machines.LiveAsync(pc);\nConsole.WriteLine($\"Sign in here, then tell me: {view.LiveUrl}\"); // valid until view.ExpiresAt (ms)\n// ... once they are done\nawait session.RunAsync(\"I signed in. Carry on.\");\nawait sai.Machines.RevokeLiveAsync(pc); // returns the number of links revoked"
     },
     {
       "file": "sdks/dotnet.md",
-      "line": 281,
+      "line": 275,
       "title": "Tenants",
       "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\n\nvar session = await sai.Sessions.CreateAsync(machine: pc);\nvar result = await session.RunAsync(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nConsole.WriteLine(result.Status); // idle, needs_approval or error\nConsole.WriteLine(result.Text); // Sai's answer\nConsole.WriteLine(result.Usage); // tokens and cost of this task",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions\n{\n    ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\"),\n    OrgId = \"org_3f9a1c0b7e2d4a6f8c10\",\n});\n\nvar tenant = await org.Tenants.CreateAsync(\"Riverside Clinic\", externalId: \"clinic-4821\");\nvar enrollment = await org.Tenants.CreateEnrollmentAsync(tenant); // hand enrollment.Token to your installer\nConsole.WriteLine(string.Join(\", \", await org.TenantMachines.ListAsync(tenant)));\n\nvar clinic = await org.Tenants.ClientAsync(tenant); // acts as the Tenant\nvar visit = await clinic.Sessions.CreateAsync();\nawait visit.RunAsync(\"Open the calendar and read today's appointments\");"
     },
     {
       "file": "sdks/dotnet.md",
-      "line": 307,
+      "line": 301,
       "title": "Cloud machines",
       "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\n\nvar session = await sai.Sessions.CreateAsync(machine: pc);\nvar result = await session.RunAsync(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nConsole.WriteLine(result.Status); // idle, needs_approval or error\nConsole.WriteLine(result.Text); // Sai's answer\nConsole.WriteLine(result.Usage); // tokens and cost of this task",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions\n{\n    ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\"),\n    OrgId = \"org_3f9a1c0b7e2d4a6f8c10\",\n});\n\nvar machine = await org.TenantMachines.CreateAsync(\n    \"Xk2p9QzR4tLm8vNa3bCd\",\n    os: \"windows\",\n    name: \"Riverside intake\",\n    requestId: Guid.NewGuid().ToString(),\n    wait: true);\nvar clinic = await org.Tenants.ClientAsync(\"Xk2p9QzR4tLm8vNa3bCd\");\nvar visit = await clinic.Sessions.CreateAsync(machine: machine.Id);\nawait visit.RunAsync(\"Open Notepad and type hello\");\nawait org.TenantMachines.DeleteAsync(\"Xk2p9QzR4tLm8vNa3bCd\", machine);"
     },
     {
       "file": "sdks/dotnet.md",
-      "line": 339,
+      "line": 332,
       "title": "Usage",
       "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\n\nvar session = await sai.Sessions.CreateAsync(machine: pc);\nvar result = await session.RunAsync(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nConsole.WriteLine(result.Status); // idle, needs_approval or error\nConsole.WriteLine(result.Text); // Sai's answer\nConsole.WriteLine(result.Usage); // tokens and cost of this task",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions\n{\n    ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\"),\n    OrgId = \"org_3f9a1c0b7e2d4a6f8c10\",\n});\nvar usage = await org.Usage.GetAsync(granularity: \"month\", from: \"2026-10\", to: \"2026-10\");\nforeach (var t in usage.Totals.ByTenant.Values) Console.WriteLine($\"{t.Name} {t.CostCents}\");\n\nvar page = await org.Usage.SessionsAsync(\"Xk2p9QzR4tLm8vNa3bCd\", from: \"2026-10-01\", to: \"2026-10-31\");\nforeach (var s in page.Sessions) Console.WriteLine($\"{s.SessionId} {s.CostUsd}\");"

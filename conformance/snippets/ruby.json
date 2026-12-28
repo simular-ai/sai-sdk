@@ -1,8 +1,6 @@
 {
   "source": {
-    "repo": "simular-ai/sai-platform",
-    "ref": "main",
-    "commit": "e9e62c32067d45d5af72c5f7aa4a5d29cbb3c54e"
+    "docs": "/Users/simularai/Projects/simular/sai-platform-wt-verify/src/docs/content"
   },
   "snippets": [
     {
@@ -35,7 +33,7 @@
     },
     {
       "file": "api-reference/authentication.md",
-      "line": 79,
+      "line": 77,
       "title": "Check a key",
       "context": "",
       "code": "require \"sai\"\n\nsai = Sai::Client.new\nme = sai.auth.check\nputs me.user_id, me.auth_type # apiKey"
@@ -56,21 +54,28 @@
     },
     {
       "file": "api-reference/control.md",
-      "line": 343,
+      "line": 350,
+      "title": "Run a block with checks",
+      "context": "",
+      "code": "require \"sai\"\n\nsai = Sai::Client.new\nsai.control.open(machine: \"m_7f2a\") do |lease|\n  r = lease.exec(\n    \"await page.click({ ref: 'e5', intent: 'open the top story' })\",\n    verify: true,\n    intent: \"Read the title of the top story on Hacker News\"\n  )\n  puts r.error.message if r.error&.kind == \"blocked\"\nend"
+    },
+    {
+      "file": "api-reference/control.md",
+      "line": 482,
       "title": "Interrupt the running block",
       "context": "",
       "code": "require \"sai\"\n\nsai = Sai::Client.new\nlease = sai.control.open(machine: \"m_7f2a\")\np lease.interrupt"
     },
     {
       "file": "api-reference/control.md",
-      "line": 425,
+      "line": 564,
       "title": "Read the lease",
       "context": "",
       "code": "require \"sai\"\n\nsai = Sai::Client.new\nlease = sai.control.open(machine: \"m_7f2a\")\np lease.get"
     },
     {
       "file": "api-reference/control.md",
-      "line": 509,
+      "line": 648,
       "title": "Close the lease",
       "context": "",
       "code": "require \"sai\"\n\nsai = Sai::Client.new\nlease = sai.control.open(machine: \"m_7f2a\")\nlease.close"
@@ -98,49 +103,49 @@
     },
     {
       "file": "api-reference/learn.md",
-      "line": 116,
+      "line": 118,
       "title": "Learn code from a turn",
       "context": "",
       "code": "require \"sai\"\n\nsai = Sai::Client.new\nlearned = sai.learn.create(\n  [\"turn_vzjz62w7j7jvOilZ6zBL\"],\n  task_template: \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\"\n)\nputs learned.code"
     },
     {
       "file": "api-reference/learn.md",
-      "line": 330,
+      "line": 334,
       "title": "Run learned code in a lease",
       "context": "",
       "code": "require \"sai\"\n\nsai = Sai::Client.new\nlearned = sai.learn.get(\"learn_3Fq9cT1kZ0aJ\")\nsai.control.open(machine: \"m_7f2a\") do |lease|\n  r = lease.run(learned, { \"newsSite\" => \"TechCrunch\", \"topic\" => \"Fintech\", \"fileName\" => \"techcrunch_fintech.txt\" },\n                timeout_ms: 300_000)\n  p r.result\nend"
     },
     {
       "file": "api-reference/learn.md",
-      "line": 470,
+      "line": 476,
       "title": "Start a learn job from a task",
       "context": "",
-      "code": "require \"sai\"\n\nsai = Sai::Client.new\njob = sai.learn.create(\n  task_template: \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n  inputs: { \"newsSite\" => \"TechCrunch\", \"topic\" => \"AI\", \"fileName\" => \"techcrunch_headlines.txt\" },\n  criteria: \"techcrunch_headlines.txt is saved and holds, one per line, the headlines of the AI articles TechCrunch published today\",\n  max_iterations: 3,\n  rollouts: 3\n)\ndone = sai.learn.wait(job)\np done.status, done.test_result, done.code"
+      "code": "require \"sai\"\n\nsai = Sai::Client.new\njob = sai.learn.create(\n  task_template: \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n  inputs: { \"newsSite\" => \"TechCrunch\", \"topic\" => \"AI\", \"fileName\" => \"techcrunch_headlines.txt\" },\n  criteria: \"techcrunch_headlines.txt is saved and holds only the headlines of the AI articles TechCrunch published today, one per line, with no text left from earlier runs\",\n  max_iterations: 3,\n  rollouts: 3\n)\ndone = sai.learn.wait(job)\np done.status, done.test_result, done.code"
     },
     {
       "file": "api-reference/learn.md",
-      "line": 555,
+      "line": 563,
       "title": "Read a learn job",
       "context": "",
       "code": "require \"sai\"\n\nsai = Sai::Client.new\njob = sai.learn.get(\"learn_LIEHFGsRU4H3\")\np job.status, job.progress"
     },
     {
       "file": "api-reference/learn.md",
-      "line": 668,
+      "line": 677,
       "title": "Read a run of a learn job",
       "context": "require \"sai\"\n\nsai = Sai::Client.new\njob = sai.learn.get(\"learn_LIEHFGsRU4H3\")\np job.status, job.progress",
       "code": "run = sai.learn.rollout(\"learn_LIEHFGsRU4H3\", 1, 2)\np run.run, run.judgement"
     },
     {
       "file": "api-reference/learn.md",
-      "line": 702,
+      "line": 711,
       "title": "Cancel a learn job",
       "context": "require \"sai\"\n\nsai = Sai::Client.new\njob = sai.learn.get(\"learn_LIEHFGsRU4H3\")\np job.status, job.progress",
       "code": "sai.learn.cancel(\"learn_LIEHFGsRU4H3\")"
     },
     {
       "file": "api-reference/learn.md",
-      "line": 785,
+      "line": 794,
       "title": "Read a learn result",
       "context": "",
       "code": "require \"sai\"\n\nsai = Sai::Client.new\nlearned = sai.learn.get(\"learn_3Fq9cT1kZ0aJ\")\nputs learned.status"
@@ -154,7 +159,7 @@
     },
     {
       "file": "api-reference/machines.md",
-      "line": 248,
+      "line": 256,
       "title": "Watch a computer's screen",
       "context": "",
       "code": "require \"sai\"\n\nsai = Sai::Client.new\nlive = sai.machines.live(\"m_7f2a\")\np live"
@@ -259,14 +264,14 @@
     },
     {
       "file": "concepts/learned-code.md",
-      "line": 375,
+      "line": 351,
       "title": "Learn a reliable function from a task",
       "context": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\nsession = sai.sessions.create(machine: pc)\nturn = session.send(\n  \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n  inputs: { \"newsSite\" => \"TechCrunch\", \"topic\" => \"AI\", \"fileName\" => \"techcrunch_headlines.txt\" },\n  record_trajectory: true\n)\nputs turn.id",
-      "code": "job = sai.learn.create(\n  task_template: \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n  inputs: { \"newsSite\" => \"TechCrunch\", \"topic\" => \"AI\", \"fileName\" => \"techcrunch_headlines.txt\" },\n  criteria: \"techcrunch_headlines.txt is saved and holds, one per line, the headlines of the AI articles TechCrunch published today\",\n  max_iterations: 3,\n  rollouts: 3,\n  # Before the agent run and before every run: close the browser tabs and Notepad.\n  reset: { code: <<~JS },\n    for (const t of await machine.browser.listTabs()) await machine.browser.closeTab(t.tabId)\n    for (const w of await machine.getWindow(\"Notepad\")) await w.close()\n  JS\n)\ndone = sai.learn.wait(job)\np done.test_result # passed 3 of 3 runs, on these inputs\nputs done.code"
+      "code": "job = sai.learn.create(\n  task_template: \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n  inputs: { \"newsSite\" => \"TechCrunch\", \"topic\" => \"AI\", \"fileName\" => \"techcrunch_headlines.txt\" },\n  criteria: \"techcrunch_headlines.txt is saved and holds only the headlines of the AI articles TechCrunch published today, one per line, with no text left from earlier runs\",\n  max_iterations: 3,\n  rollouts: 3\n)\ndone = sai.learn.wait(job)\np done.test_result # passed 3 of 3 runs, on these inputs\nputs done.code"
     },
     {
       "file": "concepts/sessions.md",
-      "line": 140,
+      "line": 138,
       "title": "List sessions",
       "context": "",
       "code": "require \"sai\"\n\nsai = Sai::Client.new\nsai.sessions.list(machine: sai.machines.list.first).each do |s|\n  puts \"#{s.id} #{s.title} #{s.active}\"\nend"
@@ -294,42 +299,42 @@
     },
     {
       "file": "organisations/orgs.md",
-      "line": 211,
+      "line": 210,
       "title": "This month's usage, by Tenant",
       "context": "",
       "code": "require \"sai\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"), org_id: ENV.fetch(\"SAI_ORG_ID\"))\nusage = org.usage.get(granularity: \"month\", from: \"2026-10\", to: \"2026-10\")\nusage.totals.by_tenant.each_value do |tenant|\n  puts \"#{tenant.name} #{tenant.cost_cents}\"\nend"
     },
     {
       "file": "organisations/session-spend.md",
-      "line": 121,
+      "line": 120,
       "title": "List a Tenant's session spend for October",
       "context": "",
       "code": "require \"sai\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"), org_id: ENV.fetch(\"SAI_ORG_ID\"))\ncursor = nil\nloop do\n  page = org.usage.sessions(\"Xk2p9QzR4tLm8vNa3bCd\", from: \"2026-10-01\", to: \"2026-10-31\", cursor: cursor)\n  page.sessions.each { |s| puts \"#{s.session_id} #{s.title} #{s.cost_usd}\" }\n  cursor = page.next_cursor\n  break if cursor.nil?\nend"
     },
     {
       "file": "organisations/session-spend.md",
-      "line": 306,
+      "line": 303,
       "title": "Look up two sessions' spend",
       "context": "",
       "code": "require \"sai\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"), org_id: ENV.fetch(\"SAI_ORG_ID\"))\npage = org.usage.sessions(\"Xk2p9QzR4tLm8vNa3bCd\", session_ids: %w[cs_01HZY cs_01J0A])\npage.sessions.each do |s|\n  if s.cost_usd.nil?\n    puts \"#{s.session_id} can't be read in full right now\"\n    next\n  end\n  puts \"#{s.session_id} #{s.cost_usd} #{s.settled}\"\nend\nputs page.as_of"
     },
     {
       "file": "organisations/tenant-machines.md",
-      "line": 217,
+      "line": 239,
       "title": "List a Tenant's machines",
       "context": "",
       "code": "require \"sai\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"))\norg.tenant_machines.list(\"Xk2p9QzR4tLm8vNa3bCd\").each do |machine|\n  puts \"#{machine.id} #{machine.name} #{machine.state}\"\nend"
     },
     {
       "file": "organisations/tenant-machines.md",
-      "line": 321,
+      "line": 349,
       "title": "Get a Tenant machine",
       "context": "",
       "code": "require \"sai\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"))\nmachine = org.tenant_machines.get(\"Xk2p9QzR4tLm8vNa3bCd\", \"tm_5a1f0c9e2b7d4e6a8c3f1b2d\")"
     },
     {
       "file": "organisations/tenant-machines.md",
-      "line": 395,
+      "line": 423,
       "title": "Revoke a Tenant machine",
       "context": "",
       "code": "require \"sai\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"))\norg.tenant_machines.revoke(\"Xk2p9QzR4tLm8vNa3bCd\", \"tm_5a1f0c9e2b7d4e6a8c3f1b2d\")"
@@ -357,105 +362,105 @@
     },
     {
       "file": "organisations/tenants.md",
-      "line": 138,
+      "line": 140,
       "title": "Create a Tenant",
       "context": "",
       "code": "require \"sai\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"))\ntenant = org.tenants.create(\n  \"Riverside Clinic\",\n  external_id: \"clinic-4821\",\n  metadata: { \"plan\" => \"pro\" }\n)\nputs tenant.id"
     },
     {
       "file": "organisations/tenants.md",
-      "line": 272,
+      "line": 274,
       "title": "List active Tenants",
       "context": "",
       "code": "require \"sai\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"))\ncursor = nil\nloop do\n  page = org.tenants.list(status: \"active\", limit: 50, cursor: cursor)\n  page.tenants.each { |tenant| puts \"#{tenant.id} #{tenant.name}\" }\n  cursor = page.next_cursor\n  break if cursor.nil?\nend"
     },
     {
       "file": "organisations/tenants.md",
-      "line": 366,
+      "line": 368,
       "title": "Find a Tenant by your own id",
       "context": "",
       "code": "require \"sai\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"))\ntenant = org.tenants.list(external_id: \"clinic-4821\").tenants.first # nil when there is none"
     },
     {
       "file": "organisations/tenants.md",
-      "line": 436,
+      "line": 438,
       "title": "Get a Tenant",
       "context": "",
       "code": "require \"sai\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"))\ntenant = org.tenants.get(\"Xk2p9QzR4tLm8vNa3bCd\")"
     },
     {
       "file": "organisations/tenants.md",
-      "line": 527,
+      "line": 529,
       "title": "Rename a Tenant and replace its metadata",
       "context": "",
       "code": "require \"sai\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"))\ntenant = org.tenants.update(\n  \"Xk2p9QzR4tLm8vNa3bCd\",\n  name: \"Riverside Clinic East\",\n  metadata: { \"plan\" => \"enterprise\" }\n)"
     },
     {
       "file": "organisations/tenants.md",
-      "line": 662,
+      "line": 678,
       "title": "Disable a Tenant",
       "context": "",
       "code": "require \"sai\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"))\ntenant = org.tenants.update(\"Xk2p9QzR4tLm8vNa3bCd\", status: \"disabled\")"
     },
     {
       "file": "organisations/tenants.md",
-      "line": 736,
+      "line": 752,
       "title": "Delete a Tenant",
       "context": "",
       "code": "require \"sai\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"))\norg.tenants.delete(\"Xk2p9QzR4tLm8vNa3bCd\")"
     },
     {
       "file": "quickstart.md",
-      "line": 119,
+      "line": 115,
       "title": "List your computers",
       "context": "",
       "code": "require \"sai\"\n\nsai = Sai::Client.new\nsai.machines.list.each do |machine|\n  puts [machine.id, machine.name, machine.kind, machine.online].join(\" \")\nend"
     },
     {
       "file": "quickstart.md",
-      "line": 205,
+      "line": 201,
       "title": "Check your account",
       "context": "",
       "code": "require \"sai\"\n\nsai = Sai::Client.new\np sai.account.get"
     },
     {
       "file": "quickstart.md",
-      "line": 297,
+      "line": 293,
       "title": "Give Sai a task",
       "context": "",
       "code": "require \"sai\"\n\nsai = Sai::Client.new\nsession = sai.sessions.create\nturn = session.send(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\nputs turn.id, turn.queued"
     },
     {
       "file": "quickstart.md",
-      "line": 363,
+      "line": 359,
       "title": "Poll for events",
       "context": "require \"sai\"\n\nsai = Sai::Client.new\nsession = sai.sessions.create\nturn = session.send(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\nputs turn.id, turn.queued",
       "code": "# `turn` is what session.send returned in step 4; events polls until the turn ends.\nturn.events do |ev|\n  puts \"#{ev.kind} #{ev.text}\"\nend"
     },
     {
       "file": "quickstart.md",
-      "line": 463,
+      "line": 459,
       "title": "Answer an approval",
       "context": "",
       "code": "require \"sai\"\n\nsai = Sai::Client.new\nsession = sai.sessions.resume(\"cs_01HZY\")\nsession.respond(\"ap_7Qw\", \"yes\")"
     },
     {
       "file": "quickstart.md",
-      "line": 659,
+      "line": 639,
       "title": "Learn code for a task",
       "context": "",
-      "code": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\njob = sai.learn.create(\n  task_template: \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n  inputs: { \"newsSite\" => \"TechCrunch\", \"topic\" => \"AI\", \"fileName\" => \"techcrunch_headlines.txt\" },\n  criteria: \"techcrunch_headlines.txt is saved and holds, one per line, the headlines of the AI articles TechCrunch published today\",\n  reset: { code: <<~JS },\n    for (const t of await machine.browser.listTabs()) await machine.browser.closeTab(t.tabId)\n    for (const w of await machine.getWindow(\"Notepad\")) await w.close()\n  JS\n  max_iterations: 2,\n  rollouts: 2,\n  machine: pc\n)\ndone = sai.learn.wait(job)\nputs done.status, done.test_result.status\nputs done.code"
+      "code": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\njob = sai.learn.create(\n  task_template: \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n  inputs: { \"newsSite\" => \"TechCrunch\", \"topic\" => \"AI\", \"fileName\" => \"techcrunch_headlines.txt\" },\n  criteria: \"techcrunch_headlines.txt is saved and holds only the headlines of the AI articles TechCrunch published today, one per line, with no text left from earlier runs\",\n  max_iterations: 3,\n  rollouts: 2,\n  machine: pc\n)\ndone = sai.learn.wait(job)\nputs done.status, done.test_result.status\nputs done.code"
     },
     {
       "file": "quickstart.md",
-      "line": 780,
+      "line": 756,
       "title": "Run the learned code",
-      "context": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\njob = sai.learn.create(\n  task_template: \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n  inputs: { \"newsSite\" => \"TechCrunch\", \"topic\" => \"AI\", \"fileName\" => \"techcrunch_headlines.txt\" },\n  criteria: \"techcrunch_headlines.txt is saved and holds, one per line, the headlines of the AI articles TechCrunch published today\",\n  reset: { code: <<~JS },\n    for (const t of await machine.browser.listTabs()) await machine.browser.closeTab(t.tabId)\n    for (const w of await machine.getWindow(\"Notepad\")) await w.close()\n  JS\n  max_iterations: 2,\n  rollouts: 2,\n  machine: pc\n)\ndone = sai.learn.wait(job)\nputs done.status, done.test_result.status\nputs done.code",
+      "context": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\njob = sai.learn.create(\n  task_template: \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n  inputs: { \"newsSite\" => \"TechCrunch\", \"topic\" => \"AI\", \"fileName\" => \"techcrunch_headlines.txt\" },\n  criteria: \"techcrunch_headlines.txt is saved and holds only the headlines of the AI articles TechCrunch published today, one per line, with no text left from earlier runs\",\n  max_iterations: 3,\n  rollouts: 2,\n  machine: pc\n)\ndone = sai.learn.wait(job)\nputs done.status, done.test_result.status\nputs done.code",
       "code": "# Continue from the code above.\nsai.control.open(machine: pc) do |lease|\n  p lease.run(done).result\nend"
     },
     {
       "file": "quickstart.md",
-      "line": 856,
+      "line": 832,
       "title": "Run a task",
       "context": "",
       "code": "require \"sai\"\n\nresult = Sai::Client.new.sessions.create.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\nputs result.text"
@@ -521,53 +526,53 @@
       "line": 167,
       "title": "Run, judge and repair on a computer",
       "context": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\n\nsession = sai.sessions.create(machine: pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nputs result.status # idle, needs_approval or error\nputs result.text   # Sai's answer\np result.usage     # tokens and cost of this task",
-      "code": "job = sai.learn.create(\n  task_template: \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n  inputs: { \"newsSite\" => \"TechCrunch\", \"topic\" => \"AI\", \"fileName\" => \"techcrunch_headlines.txt\" },\n  machine: pc,\n  criteria: \"techcrunch_headlines.txt is saved and holds, one per line, the headlines of the AI articles TechCrunch published today\",\n  max_iterations: 3,         # up to 3 code versions; 0 (the default) only writes the code\n  rollouts: 3,               # each version must pass 3 runs in a row\n  reset: { code: <<~JS },\n    for (const t of await machine.browser.listTabs()) await machine.browser.closeTab(t.tabId)\n    for (const w of await machine.getWindow(\"Notepad\")) await w.close()\n  JS\n  continue_with_agent: true  # after a failed run, the agent finishes the task and the repair learns from it\n)\ndone = sai.learn.wait(job)   # can take an hour; timeout: to stop waiting\np done.status, done.stop_reason, done.test_result\nputs done.code               # the latest version\ndone.iterations.each do |it|\n  p [it.index, it.changes, it.rollouts.map(&:verdict)]\nend\n\nrun = sai.learn.rollout(job, 1, 1) # what one run returned and logged, and its judgement\nsai.learn.cancel(job)              # stops at once and keeps the last complete results"
+      "code": "job = sai.learn.create(\n  task_template: \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n  inputs: { \"newsSite\" => \"TechCrunch\", \"topic\" => \"AI\", \"fileName\" => \"techcrunch_headlines.txt\" },\n  machine: pc,\n  criteria: \"techcrunch_headlines.txt is saved and holds only the headlines of the AI articles TechCrunch published today, one per line, with no text left from earlier runs\",\n  max_iterations: 3,         # up to 3 code versions; 0 (the default) only writes the code\n  rollouts: 3,               # each version must pass 3 runs in a row\n  continue_with_agent: true  # after a failed run, the agent finishes the task and the repair learns from it\n)\ndone = sai.learn.wait(job)   # can take an hour; timeout: to stop waiting\np done.status, done.stop_reason, done.test_result\nputs done.code               # the latest version\ndone.iterations.each do |it|\n  p [it.index, it.changes, it.rollouts.map(&:verdict)]\nend\n\nrun = sai.learn.rollout(job, 1, 1) # what one run returned and logged, and its judgement\nsai.learn.cancel(job)              # stops at once and keeps the last complete results"
     },
     {
       "file": "sdks/ruby.md",
-      "line": 198,
+      "line": 194,
       "title": "Drive a computer",
       "context": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\n\nsession = sai.sessions.create(machine: pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nputs result.status # idle, needs_approval or error\nputs result.text   # Sai's answer\np result.usage     # tokens and cost of this task",
       "code": "sai.control.open(machine: pc) do |lease|\n  puts lease.shell(\"hostname\").stdout\n\n  lease.write_file('C:\\data\\note.txt', \"hello\")\n  puts lease.read_file('C:\\data\\note.txt')\n\n  r = lease.exec(<<~JS)\n    var page = await machine.browser.newtab('https://example.com')\n    var snap = await page.snapshot()\n    snap.title\n  JS\n  p r.result # Example Domain\n  ext = r.screenshot_mime_type.split(\"/\")[1] # jpeg or png\n  File.binwrite(\"page.#{ext}\", r.screenshot)\nend"
     },
     {
       "file": "sdks/ruby.md",
-      "line": 227,
+      "line": 223,
       "title": "Other calls",
       "context": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\n\nsession = sai.sessions.create(machine: pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nputs result.status # idle, needs_approval or error\nputs result.text   # Sai's answer\np result.usage     # tokens and cost of this task",
       "code": "sai.account.get             # plan and spendable credit\nsai.models.list             # models, with `allowed` for this plan\nsai.machines.live(pc)       # a link to the screen for a person, and a stream for your viewer; see Live view\nsai.machines.revoke_live(pc) # every live_url stops working and its screen sessions end; returns how many"
     },
     {
       "file": "sdks/ruby.md",
-      "line": 236,
+      "line": 230,
       "title": "Who the key is, and its sessions",
       "context": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\n\nsession = sai.sessions.create(machine: pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nputs result.status # idle, needs_approval or error\nputs result.text   # Sai's answer\np result.usage     # tokens and cost of this task",
       "code": "sai.auth.check                  # the user, and the Tenant and Organisation for a Tenant token\nsai.sessions.list(machine: pc)  # your sessions on the computer, any channel, most recent first"
     },
     {
       "file": "sdks/ruby.md",
-      "line": 247,
+      "line": 239,
       "title": "Hand the screen to a person",
       "context": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\n\nsession = sai.sessions.create(machine: pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nputs result.status # idle, needs_approval or error\nputs result.text   # Sai's answer\np result.usage     # tokens and cost of this task",
       "code": "view = sai.machines.live(pc)\nputs \"Sign in here, then tell me: #{view.live_url}\" # valid until view.expires_at (ms)\n# ... once they are done\nsession.run(\"I signed in. Carry on.\")\nsai.machines.revoke_live(pc) # returns the number of links revoked"
     },
     {
       "file": "sdks/ruby.md",
-      "line": 263,
+      "line": 255,
       "title": "Tenants",
       "context": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\n\nsession = sai.sessions.create(machine: pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nputs result.status # idle, needs_approval or error\nputs result.text   # Sai's answer\np result.usage     # tokens and cost of this task",
       "code": "require \"sai\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"), org_id: \"org_3f9a1c0b7e2d4a6f8c10\")\n\ntenant = org.tenants.create(\"Riverside Clinic\", external_id: \"clinic-4821\")\nenrollment = org.tenants.create_enrollment(tenant) # hand enrollment.token to your installer\np org.tenant_machines.list(tenant)\n\nclinic = org.tenants.client(tenant) # acts as the Tenant\nclinic.sessions.create.run(\"Open the calendar and read today's appointments\")"
     },
     {
       "file": "sdks/ruby.md",
-      "line": 284,
+      "line": 276,
       "title": "Cloud machines",
       "context": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\n\nsession = sai.sessions.create(machine: pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nputs result.status # idle, needs_approval or error\nputs result.text   # Sai's answer\np result.usage     # tokens and cost of this task",
       "code": "require \"sai\"\nrequire \"securerandom\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"), org_id: \"org_3f9a1c0b7e2d4a6f8c10\")\n\nmachine = org.tenant_machines.create(\n  \"Xk2p9QzR4tLm8vNa3bCd\",\n  os: \"windows\",\n  name: \"Riverside intake\",\n  request_id: SecureRandom.uuid,\n  wait: true\n)\nclinic = org.tenants.client(\"Xk2p9QzR4tLm8vNa3bCd\")\nclinic.sessions.create(machine: machine.id).run(\"Open Notepad and type hello\")\norg.tenant_machines.delete(\"Xk2p9QzR4tLm8vNa3bCd\", machine)"
     },
     {
       "file": "sdks/ruby.md",
-      "line": 314,
+      "line": 304,
       "title": "Usage",
       "context": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\n\nsession = sai.sessions.create(machine: pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nputs result.status # idle, needs_approval or error\nputs result.text   # Sai's answer\np result.usage     # tokens and cost of this task",
       "code": "require \"sai\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"), org_id: \"org_3f9a1c0b7e2d4a6f8c10\")\nusage = org.usage.get(granularity: \"month\", from: \"2026-10\", to: \"2026-10\")\nusage.totals.by_tenant.each_value do |t|\n  puts \"#{t.name} #{t.cost_cents}\"\nend\n\npage = org.usage.sessions(\"Xk2p9QzR4tLm8vNa3bCd\", from: \"2026-10-01\", to: \"2026-10-31\")\npage.sessions.each do |s|\n  puts \"#{s.session_id} #{s.cost_usd}\"\nend"
