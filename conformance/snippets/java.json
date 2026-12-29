@@ -537,42 +537,42 @@
     },
     {
       "file": "sdks/java.md",
-      "line": 288,
+      "line": 289,
       "title": "Other calls",
       "context": "import ai.simular.sai.Machine;\nimport ai.simular.sai.Sai;\nimport ai.simular.sai.Session;\nimport ai.simular.sai.TurnResult;\n\nSai sai = new Sai();\nMachine pc = sai.machines().list().get(0);\n\nSession session = sai.sessions().create(pc);\nTurnResult result = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nSystem.out.println(result.status()); // idle, needs_approval or error\nSystem.out.println(result.text()); // Sai's answer\nSystem.out.println(result.usage()); // tokens and cost of this task",
       "code": "sai.account().get(); // plan and spendable credit\nsai.models().list(); // models, with allowed() for this plan\nsai.machines().live(pc); // a link to the screen for a person, and a stream for your viewer; see Live view\nsai.machines().revokeLive(pc); // every liveUrl stops working and its screen sessions end; returns how many"
     },
     {
       "file": "sdks/java.md",
-      "line": 295,
+      "line": 296,
       "title": "Who the key is, and its sessions",
       "context": "import ai.simular.sai.Machine;\nimport ai.simular.sai.Sai;\nimport ai.simular.sai.Session;\nimport ai.simular.sai.TurnResult;\n\nSai sai = new Sai();\nMachine pc = sai.machines().list().get(0);\n\nSession session = sai.sessions().create(pc);\nTurnResult result = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nSystem.out.println(result.status()); // idle, needs_approval or error\nSystem.out.println(result.text()); // Sai's answer\nSystem.out.println(result.usage()); // tokens and cost of this task",
       "code": "sai.auth().check(); // the user, and the Tenant and Organisation for a Tenant token\nsai.sessions().list(pc); // your sessions on the computer, any channel, most recent first"
     },
     {
       "file": "sdks/java.md",
-      "line": 304,
+      "line": 305,
       "title": "Hand the screen to a person",
       "context": "import ai.simular.sai.Machine;\nimport ai.simular.sai.Sai;\nimport ai.simular.sai.Session;\nimport ai.simular.sai.TurnResult;\n\nSai sai = new Sai();\nMachine pc = sai.machines().list().get(0);\n\nSession session = sai.sessions().create(pc);\nTurnResult result = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nSystem.out.println(result.status()); // idle, needs_approval or error\nSystem.out.println(result.text()); // Sai's answer\nSystem.out.println(result.usage()); // tokens and cost of this task",
       "code": "import ai.simular.sai.LiveView;\n\nLiveView view = sai.machines().live(pc);\nSystem.out.println(\"Sign in here, then tell me: \" + view.liveUrl()); // valid until view.expiresAt() (ms)\n// ... once they are done\nsession.run(\"I signed in. Carry on.\");\nsai.machines().revokeLive(pc); // returns the number of links revoked"
     },
     {
       "file": "sdks/java.md",
-      "line": 322,
+      "line": 323,
       "title": "Tenants",
       "context": "import ai.simular.sai.Machine;\nimport ai.simular.sai.Sai;\nimport ai.simular.sai.Session;\nimport ai.simular.sai.TurnResult;\n\nSai sai = new Sai();\nMachine pc = sai.machines().list().get(0);\n\nSession session = sai.sessions().create(pc);\nTurnResult result = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nSystem.out.println(result.status()); // idle, needs_approval or error\nSystem.out.println(result.text()); // Sai's answer\nSystem.out.println(result.usage()); // tokens and cost of this task",
       "code": "import ai.simular.sai.CreateTenantOptions;\nimport ai.simular.sai.Enrollment;\nimport ai.simular.sai.Sai;\nimport ai.simular.sai.Session;\nimport ai.simular.sai.Tenant;\n\nSai org = Sai.builder().apiKey(System.getenv(\"SAI_ORG_KEY\")).orgId(\"org_3f9a1c0b7e2d4a6f8c10\").build();\n\nTenant tenant = org.tenants().create(\"Riverside Clinic\", new CreateTenantOptions().externalId(\"clinic-4821\"));\nEnrollment enrollment = org.tenants().createEnrollment(tenant); // hand enrollment.token() to your installer\nSystem.out.println(org.tenantMachines().list(tenant));\n\nSai clinic = org.tenants().client(tenant); // acts as the Tenant\nSession visit = clinic.sessions().create();\nvisit.run(\"Open the calendar and read today's appointments\");"
     },
     {
       "file": "sdks/java.md",
-      "line": 348,
+      "line": 349,
       "title": "Cloud machines",
       "context": "import ai.simular.sai.Machine;\nimport ai.simular.sai.Sai;\nimport ai.simular.sai.Session;\nimport ai.simular.sai.TurnResult;\n\nSai sai = new Sai();\nMachine pc = sai.machines().list().get(0);\n\nSession session = sai.sessions().create(pc);\nTurnResult result = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nSystem.out.println(result.status()); // idle, needs_approval or error\nSystem.out.println(result.text()); // Sai's answer\nSystem.out.println(result.usage()); // tokens and cost of this task",
       "code": "import ai.simular.sai.CreateMachineOptions;\nimport ai.simular.sai.Sai;\nimport ai.simular.sai.Session;\nimport ai.simular.sai.TenantMachine;\nimport java.util.UUID;\n\nSai org = Sai.builder().apiKey(System.getenv(\"SAI_ORG_KEY\")).orgId(\"org_3f9a1c0b7e2d4a6f8c10\").build();\n\nTenantMachine machine = org.tenantMachines().create(\"Xk2p9QzR4tLm8vNa3bCd\", \"windows\", new CreateMachineOptions()\n    .name(\"Riverside intake\")\n    .requestId(UUID.randomUUID().toString())\n    .waitForReady(true));\nSai clinic = org.tenants().client(\"Xk2p9QzR4tLm8vNa3bCd\");\nSession onCloud = clinic.sessions().create(machine.id());\nonCloud.run(\"Open Notepad and type hello\");\norg.tenantMachines().delete(\"Xk2p9QzR4tLm8vNa3bCd\", machine);"
     },
     {
       "file": "sdks/java.md",
-      "line": 377,
+      "line": 378,
       "title": "Usage",
       "context": "import ai.simular.sai.Machine;\nimport ai.simular.sai.Sai;\nimport ai.simular.sai.Session;\nimport ai.simular.sai.TurnResult;\n\nSai sai = new Sai();\nMachine pc = sai.machines().list().get(0);\n\nSession session = sai.sessions().create(pc);\nTurnResult result = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nSystem.out.println(result.status()); // idle, needs_approval or error\nSystem.out.println(result.text()); // Sai's answer\nSystem.out.println(result.usage()); // tokens and cost of this task",
       "code": "import ai.simular.sai.OrgUsage;\nimport ai.simular.sai.Sai;\nimport ai.simular.sai.SessionSpend;\nimport ai.simular.sai.SessionSpendPage;\nimport ai.simular.sai.TenantUsage;\nimport ai.simular.sai.UsageOptions;\n\nSai org = Sai.builder().apiKey(System.getenv(\"SAI_ORG_KEY\")).orgId(\"org_3f9a1c0b7e2d4a6f8c10\").build();\nOrgUsage usage = org.usage().get(new UsageOptions().granularity(\"month\").from(\"2026-10\").to(\"2026-10\"));\nfor (TenantUsage t : usage.totals().byTenant().values()) System.out.println(t.name() + \" \" + t.costCents());\n\nSessionSpendPage page = org.usage().sessions(\"Xk2p9QzR4tLm8vNa3bCd\", \"2026-10-01\", \"2026-10-31\");\nfor (SessionSpend s : page.sessions()) System.out.println(s.sessionId() + \" \" + s.costUsd());"

@@ -537,42 +537,42 @@
     },
     {
       "file": "sdks/ruby.md",
-      "line": 223,
+      "line": 224,
       "title": "Other calls",
       "context": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\n\nsession = sai.sessions.create(machine: pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nputs result.status # idle, needs_approval or error\nputs result.text   # Sai's answer\np result.usage     # tokens and cost of this task",
       "code": "sai.account.get             # plan and spendable credit\nsai.models.list             # models, with `allowed` for this plan\nsai.machines.live(pc)       # a link to the screen for a person, and a stream for your viewer; see Live view\nsai.machines.revoke_live(pc) # every live_url stops working and its screen sessions end; returns how many"
     },
     {
       "file": "sdks/ruby.md",
-      "line": 230,
+      "line": 231,
       "title": "Who the key is, and its sessions",
       "context": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\n\nsession = sai.sessions.create(machine: pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nputs result.status # idle, needs_approval or error\nputs result.text   # Sai's answer\np result.usage     # tokens and cost of this task",
       "code": "sai.auth.check                  # the user, and the Tenant and Organisation for a Tenant token\nsai.sessions.list(machine: pc)  # your sessions on the computer, any channel, most recent first"
     },
     {
       "file": "sdks/ruby.md",
-      "line": 239,
+      "line": 240,
       "title": "Hand the screen to a person",
       "context": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\n\nsession = sai.sessions.create(machine: pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nputs result.status # idle, needs_approval or error\nputs result.text   # Sai's answer\np result.usage     # tokens and cost of this task",
       "code": "view = sai.machines.live(pc)\nputs \"Sign in here, then tell me: #{view.live_url}\" # valid until view.expires_at (ms)\n# ... once they are done\nsession.run(\"I signed in. Carry on.\")\nsai.machines.revoke_live(pc) # returns the number of links revoked"
     },
     {
       "file": "sdks/ruby.md",
-      "line": 255,
+      "line": 256,
       "title": "Tenants",
       "context": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\n\nsession = sai.sessions.create(machine: pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nputs result.status # idle, needs_approval or error\nputs result.text   # Sai's answer\np result.usage     # tokens and cost of this task",
       "code": "require \"sai\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"), org_id: \"org_3f9a1c0b7e2d4a6f8c10\")\n\ntenant = org.tenants.create(\"Riverside Clinic\", external_id: \"clinic-4821\")\nenrollment = org.tenants.create_enrollment(tenant) # hand enrollment.token to your installer\np org.tenant_machines.list(tenant)\n\nclinic = org.tenants.client(tenant) # acts as the Tenant\nclinic.sessions.create.run(\"Open the calendar and read today's appointments\")"
     },
     {
       "file": "sdks/ruby.md",
-      "line": 276,
+      "line": 277,
       "title": "Cloud machines",
       "context": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\n\nsession = sai.sessions.create(machine: pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nputs result.status # idle, needs_approval or error\nputs result.text   # Sai's answer\np result.usage     # tokens and cost of this task",
       "code": "require \"sai\"\nrequire \"securerandom\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"), org_id: \"org_3f9a1c0b7e2d4a6f8c10\")\n\nmachine = org.tenant_machines.create(\n  \"Xk2p9QzR4tLm8vNa3bCd\",\n  os: \"windows\",\n  name: \"Riverside intake\",\n  request_id: SecureRandom.uuid,\n  wait: true\n)\nclinic = org.tenants.client(\"Xk2p9QzR4tLm8vNa3bCd\")\nclinic.sessions.create(machine: machine.id).run(\"Open Notepad and type hello\")\norg.tenant_machines.delete(\"Xk2p9QzR4tLm8vNa3bCd\", machine)"
     },
     {
       "file": "sdks/ruby.md",
-      "line": 304,
+      "line": 305,
       "title": "Usage",
       "context": "require \"sai\"\n\nsai = Sai::Client.new\npc = sai.machines.list.first\n\nsession = sai.sessions.create(machine: pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nputs result.status # idle, needs_approval or error\nputs result.text   # Sai's answer\np result.usage     # tokens and cost of this task",
       "code": "require \"sai\"\n\norg = Sai::Client.new(api_key: ENV.fetch(\"SAI_ORG_KEY\"), org_id: \"org_3f9a1c0b7e2d4a6f8c10\")\nusage = org.usage.get(granularity: \"month\", from: \"2026-10\", to: \"2026-10\")\nusage.totals.by_tenant.each_value do |t|\n  puts \"#{t.name} #{t.cost_cents}\"\nend\n\npage = org.usage.sessions(\"Xk2p9QzR4tLm8vNa3bCd\", from: \"2026-10-01\", to: \"2026-10-31\")\npage.sessions.each do |s|\n  puts \"#{s.session_id} #{s.cost_usd}\"\nend"

@@ -537,42 +537,42 @@
     },
     {
       "file": "sdks/dotnet.md",
-      "line": 243,
+      "line": 244,
       "title": "Other calls",
       "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\n\nvar session = await sai.Sessions.CreateAsync(machine: pc);\nvar result = await session.RunAsync(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nConsole.WriteLine(result.Status); // idle, needs_approval or error\nConsole.WriteLine(result.Text); // Sai's answer\nConsole.WriteLine(result.Usage); // tokens and cost of this task",
       "code": "await sai.Account.GetAsync(); // plan and spendable credit\nawait sai.Models.ListAsync(); // models, with Allowed for this plan\nawait sai.Machines.LiveAsync(pc); // a link to the screen for a person, and a stream for your viewer; see Live view\nawait sai.Machines.RevokeLiveAsync(pc); // every LiveUrl stops working and its screen sessions end; returns how many"
     },
     {
       "file": "sdks/dotnet.md",
-      "line": 250,
+      "line": 251,
       "title": "Who the key is, and its sessions",
       "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\n\nvar session = await sai.Sessions.CreateAsync(machine: pc);\nvar result = await session.RunAsync(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nConsole.WriteLine(result.Status); // idle, needs_approval or error\nConsole.WriteLine(result.Text); // Sai's answer\nConsole.WriteLine(result.Usage); // tokens and cost of this task",
       "code": "await sai.Auth.CheckAsync(); // the user, and the Tenant and Organisation for a Tenant token\nawait sai.Sessions.ListAsync(machine: pc); // your sessions on the computer, any channel, most recent first"
     },
     {
       "file": "sdks/dotnet.md",
-      "line": 259,
+      "line": 260,
       "title": "Hand the screen to a person",
       "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\n\nvar session = await sai.Sessions.CreateAsync(machine: pc);\nvar result = await session.RunAsync(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nConsole.WriteLine(result.Status); // idle, needs_approval or error\nConsole.WriteLine(result.Text); // Sai's answer\nConsole.WriteLine(result.Usage); // tokens and cost of this task",
       "code": "var view = await sai.Machines.LiveAsync(pc);\nConsole.WriteLine($\"Sign in here, then tell me: {view.LiveUrl}\"); // valid until view.ExpiresAt (ms)\n// ... once they are done\nawait session.RunAsync(\"I signed in. Carry on.\");\nawait sai.Machines.RevokeLiveAsync(pc); // returns the number of links revoked"
     },
     {
       "file": "sdks/dotnet.md",
-      "line": 275,
+      "line": 276,
       "title": "Tenants",
       "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\n\nvar session = await sai.Sessions.CreateAsync(machine: pc);\nvar result = await session.RunAsync(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nConsole.WriteLine(result.Status); // idle, needs_approval or error\nConsole.WriteLine(result.Text); // Sai's answer\nConsole.WriteLine(result.Usage); // tokens and cost of this task",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions\n{\n    ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\"),\n    OrgId = \"org_3f9a1c0b7e2d4a6f8c10\",\n});\n\nvar tenant = await org.Tenants.CreateAsync(\"Riverside Clinic\", externalId: \"clinic-4821\");\nvar enrollment = await org.Tenants.CreateEnrollmentAsync(tenant); // hand enrollment.Token to your installer\nConsole.WriteLine(string.Join(\", \", await org.TenantMachines.ListAsync(tenant)));\n\nvar clinic = await org.Tenants.ClientAsync(tenant); // acts as the Tenant\nvar visit = await clinic.Sessions.CreateAsync();\nawait visit.RunAsync(\"Open the calendar and read today's appointments\");"
     },
     {
       "file": "sdks/dotnet.md",
-      "line": 301,
+      "line": 302,
       "title": "Cloud machines",
       "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\n\nvar session = await sai.Sessions.CreateAsync(machine: pc);\nvar result = await session.RunAsync(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nConsole.WriteLine(result.Status); // idle, needs_approval or error\nConsole.WriteLine(result.Text); // Sai's answer\nConsole.WriteLine(result.Usage); // tokens and cost of this task",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions\n{\n    ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\"),\n    OrgId = \"org_3f9a1c0b7e2d4a6f8c10\",\n});\n\nvar machine = await org.TenantMachines.CreateAsync(\n    \"Xk2p9QzR4tLm8vNa3bCd\",\n    os: \"windows\",\n    name: \"Riverside intake\",\n    requestId: Guid.NewGuid().ToString(),\n    wait: true);\nvar clinic = await org.Tenants.ClientAsync(\"Xk2p9QzR4tLm8vNa3bCd\");\nvar visit = await clinic.Sessions.CreateAsync(machine: machine.Id);\nawait visit.RunAsync(\"Open Notepad and type hello\");\nawait org.TenantMachines.DeleteAsync(\"Xk2p9QzR4tLm8vNa3bCd\", machine);"
     },
     {
       "file": "sdks/dotnet.md",
-      "line": 332,
+      "line": 333,
       "title": "Usage",
       "context": "using Simular.Sai;\n\nvar sai = new SaiClient();\nvar pc = (await sai.Machines.ListAsync())[0];\n\nvar session = await sai.Sessions.CreateAsync(machine: pc);\nvar result = await session.RunAsync(\"Open Notepad, type hello, save it to the desktop as hello.txt\");\n\nConsole.WriteLine(result.Status); // idle, needs_approval or error\nConsole.WriteLine(result.Text); // Sai's answer\nConsole.WriteLine(result.Usage); // tokens and cost of this task",
       "code": "using Simular.Sai;\n\nvar org = new SaiClient(new SaiClientOptions\n{\n    ApiKey = Environment.GetEnvironmentVariable(\"SAI_ORG_KEY\"),\n    OrgId = \"org_3f9a1c0b7e2d4a6f8c10\",\n});\nvar usage = await org.Usage.GetAsync(granularity: \"month\", from: \"2026-10\", to: \"2026-10\");\nforeach (var t in usage.Totals.ByTenant.Values) Console.WriteLine($\"{t.Name} {t.CostCents}\");\n\nvar page = await org.Usage.SessionsAsync(\"Xk2p9QzR4tLm8vNa3bCd\", from: \"2026-10-01\", to: \"2026-10-31\");\nforeach (var s in page.Sessions) Console.WriteLine($\"{s.SessionId} {s.CostUsd}\");"

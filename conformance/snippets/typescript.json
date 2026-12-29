@@ -565,42 +565,42 @@
     },
     {
       "file": "sdks/typescript.md",
-      "line": 229,
+      "line": 230,
       "title": "Other calls",
       "context": "import { Sai } from '@simular-ai/sai-sdk'\n\nconst sai = new Sai()\nconst [pc] = await sai.machines.list()\n\nconst session = await sai.sessions.create({ machine: pc })\nconst result = await session.run('Open Notepad, type hello, save it to the desktop as hello.txt')\n\nconsole.log(result.status) // idle, needs_approval or error\nconsole.log(result.text) // Sai's answer\nconsole.log(result.usage) // tokens and cost of this task",
       "code": "await sai.account.get() // plan and spendable credit\nawait sai.models.list() // models, with `allowed` for this plan\nawait sai.machines.live(pc) // a link to the screen for a person, and a stream for your viewer; see Live view\nawait sai.machines.revokeLive(pc) // every liveUrl stops working and its screen sessions end; resolves with how many"
     },
     {
       "file": "sdks/typescript.md",
-      "line": 236,
+      "line": 237,
       "title": "Who the key is, and its sessions",
       "context": "import { Sai } from '@simular-ai/sai-sdk'\n\nconst sai = new Sai()\nconst [pc] = await sai.machines.list()\n\nconst session = await sai.sessions.create({ machine: pc })\nconst result = await session.run('Open Notepad, type hello, save it to the desktop as hello.txt')\n\nconsole.log(result.status) // idle, needs_approval or error\nconsole.log(result.text) // Sai's answer\nconsole.log(result.usage) // tokens and cost of this task",
       "code": "await sai.auth.check() // the user, and the Tenant and Organisation for a Tenant token\nawait sai.sessions.list({ machine: pc }) // your sessions on the computer, any channel, most recent first"
     },
     {
       "file": "sdks/typescript.md",
-      "line": 245,
+      "line": 246,
       "title": "Hand the screen to a person",
       "context": "import { Sai } from '@simular-ai/sai-sdk'\n\nconst sai = new Sai()\nconst [pc] = await sai.machines.list()\n\nconst session = await sai.sessions.create({ machine: pc })\nconst result = await session.run('Open Notepad, type hello, save it to the desktop as hello.txt')\n\nconsole.log(result.status) // idle, needs_approval or error\nconsole.log(result.text) // Sai's answer\nconsole.log(result.usage) // tokens and cost of this task",
       "code": "const view = await sai.machines.live(pc)\nconsole.log('Sign in here, then tell me:', view.liveUrl) // valid until view.expiresAt (ms)\n// ... once they are done\nawait session.run('I signed in. Carry on.')\nawait sai.machines.revokeLive(pc) // resolves with the number of links revoked"
     },
     {
       "file": "sdks/typescript.md",
-      "line": 261,
+      "line": 262,
       "title": "Tenants",
       "context": "import { Sai } from '@simular-ai/sai-sdk'\n\nconst sai = new Sai()\nconst [pc] = await sai.machines.list()\n\nconst session = await sai.sessions.create({ machine: pc })\nconst result = await session.run('Open Notepad, type hello, save it to the desktop as hello.txt')\n\nconsole.log(result.status) // idle, needs_approval or error\nconsole.log(result.text) // Sai's answer\nconsole.log(result.usage) // tokens and cost of this task",
       "code": "import { Sai } from '@simular-ai/sai-sdk'\n\nconst org = new Sai({ apiKey: process.env.SAI_ORG_KEY, orgId: 'org_3f9a1c0b7e2d4a6f8c10' })\n\nconst tenant = await org.tenants.create('Riverside Clinic', { externalId: 'clinic-4821' })\nconst enrollment = await org.tenants.createEnrollment(tenant) // hand enrollment.token to your installer\nconsole.log(await org.tenantMachines.list(tenant))\n\nconst clinic = await org.tenants.client(tenant) // acts as the Tenant\nconst session = await clinic.sessions.create()\nawait session.run(\"Open the calendar and read today's appointments\")"
     },
     {
       "file": "sdks/typescript.md",
-      "line": 283,
+      "line": 284,
       "title": "Cloud machines",
       "context": "import { Sai } from '@simular-ai/sai-sdk'\n\nconst sai = new Sai()\nconst [pc] = await sai.machines.list()\n\nconst session = await sai.sessions.create({ machine: pc })\nconst result = await session.run('Open Notepad, type hello, save it to the desktop as hello.txt')\n\nconsole.log(result.status) // idle, needs_approval or error\nconsole.log(result.text) // Sai's answer\nconsole.log(result.usage) // tokens and cost of this task",
       "code": "import { randomUUID } from 'node:crypto'\nimport { Sai } from '@simular-ai/sai-sdk'\n\nconst org = new Sai({ apiKey: process.env.SAI_ORG_KEY, orgId: 'org_3f9a1c0b7e2d4a6f8c10' })\n\nconst machine = await org.tenantMachines.create('Xk2p9QzR4tLm8vNa3bCd', {\n  os: 'windows',\n  name: 'Riverside intake',\n  requestId: randomUUID(),\n  wait: true,\n})\nconst clinic = await org.tenants.client('Xk2p9QzR4tLm8vNa3bCd')\nconst session = await clinic.sessions.create({ machine: machine.id })\nawait session.run('Open Notepad and type hello')\nawait org.tenantMachines.delete('Xk2p9QzR4tLm8vNa3bCd', machine)"
     },
     {
       "file": "sdks/typescript.md",
-      "line": 311,
+      "line": 312,
       "title": "Usage",
       "context": "import { Sai } from '@simular-ai/sai-sdk'\n\nconst sai = new Sai()\nconst [pc] = await sai.machines.list()\n\nconst session = await sai.sessions.create({ machine: pc })\nconst result = await session.run('Open Notepad, type hello, save it to the desktop as hello.txt')\n\nconsole.log(result.status) // idle, needs_approval or error\nconsole.log(result.text) // Sai's answer\nconsole.log(result.usage) // tokens and cost of this task",
       "code": "import { Sai } from '@simular-ai/sai-sdk'\n\nconst org = new Sai({ apiKey: process.env.SAI_ORG_KEY, orgId: 'org_3f9a1c0b7e2d4a6f8c10' })\nconst usage = await org.usage.get({ granularity: 'month', from: '2026-10', to: '2026-10' })\nfor (const t of Object.values(usage.totals.byTenant)) console.log(t.name, t.costCents)\n\nconst page = await org.usage.sessions('Xk2p9QzR4tLm8vNa3bCd', { from: '2026-10-01', to: '2026-10-31' })\nfor (const s of page.sessions) console.log(s.sessionId, s.costUsd)"

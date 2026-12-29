@@ -537,49 +537,49 @@
     },
     {
       "file": "sdks/go.md",
-      "line": 385,
+      "line": 386,
       "title": "Other calls",
       "context": "import (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\tsai \"github.com/simular-ai/sai-sdk/go\"\n)\n\nctx := context.Background()\nclient, err := sai.New(sai.Options{}) // SAI_API_KEY, and SAI_API_URL if set\nif err != nil {\n\tlog.Fatal(err)\n}\nmachines, err := client.Machines.List(ctx)\nif err != nil {\n\tlog.Fatal(err)\n}\npc := machines[0]\n\nsession, err := client.Sessions.Create(ctx, &sai.SessionOptions{Machine: pc.ID})\nif err != nil {\n\tlog.Fatal(err)\n}\nresult, err := session.Run(ctx, \"Open Notepad, type hello, save it to the desktop as hello.txt\", nil)\nif err != nil {\n\tlog.Fatal(err)\n}\n\nfmt.Println(result.Status) // idle, needs_approval or error\nfmt.Println(result.Text)   // Sai's answer\nfmt.Println(result.Usage)  // tokens and cost of this task",
       "code": "account, err := client.Account.Get(ctx) // plan and spendable credit\nif err != nil {\n\tlog.Fatal(err)\n}\nmodels, err := client.Models.List(ctx) // models, with Allowed for this plan\nif err != nil {\n\tlog.Fatal(err)\n}\nview, err := client.Machines.Live(ctx, pc.ID) // a link to the screen for a person, and a stream for your viewer; see Live view\nif err != nil {\n\tlog.Fatal(err)\n}\nrevoked, err := client.Machines.RevokeLive(ctx, pc.ID) // every LiveURL stops working and its screen sessions end; returns how many\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Println(account.PlanTitle, len(models), view.LiveURL, revoked)"
     },
     {
       "file": "sdks/go.md",
-      "line": 405,
+      "line": 406,
       "title": "Who the key is, and its sessions",
       "context": "import (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\tsai \"github.com/simular-ai/sai-sdk/go\"\n)\n\nctx := context.Background()\nclient, err := sai.New(sai.Options{}) // SAI_API_KEY, and SAI_API_URL if set\nif err != nil {\n\tlog.Fatal(err)\n}\nmachines, err := client.Machines.List(ctx)\nif err != nil {\n\tlog.Fatal(err)\n}\npc := machines[0]\n\nsession, err := client.Sessions.Create(ctx, &sai.SessionOptions{Machine: pc.ID})\nif err != nil {\n\tlog.Fatal(err)\n}\nresult, err := session.Run(ctx, \"Open Notepad, type hello, save it to the desktop as hello.txt\", nil)\nif err != nil {\n\tlog.Fatal(err)\n}\n\nfmt.Println(result.Status) // idle, needs_approval or error\nfmt.Println(result.Text)   // Sai's answer\nfmt.Println(result.Usage)  // tokens and cost of this task",
       "code": "me, err := client.Auth.Check(ctx) // the user, and the Tenant and Organisation for a Tenant token\nif err != nil {\n\tlog.Fatal(err)\n}\nsessions, err := client.Sessions.List(ctx, &sai.SessionOptions{Machine: pc.ID}) // your sessions on the computer, any channel, most recent first\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Println(me.UserID, len(sessions))"
     },
     {
       "file": "sdks/go.md",
-      "line": 421,
+      "line": 422,
       "title": "Hand the screen to a person",
       "context": "import (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\tsai \"github.com/simular-ai/sai-sdk/go\"\n)\n\nctx := context.Background()\nclient, err := sai.New(sai.Options{}) // SAI_API_KEY, and SAI_API_URL if set\nif err != nil {\n\tlog.Fatal(err)\n}\nmachines, err := client.Machines.List(ctx)\nif err != nil {\n\tlog.Fatal(err)\n}\npc := machines[0]\n\nsession, err := client.Sessions.Create(ctx, &sai.SessionOptions{Machine: pc.ID})\nif err != nil {\n\tlog.Fatal(err)\n}\nresult, err := session.Run(ctx, \"Open Notepad, type hello, save it to the desktop as hello.txt\", nil)\nif err != nil {\n\tlog.Fatal(err)\n}\n\nfmt.Println(result.Status) // idle, needs_approval or error\nfmt.Println(result.Text)   // Sai's answer\nfmt.Println(result.Usage)  // tokens and cost of this task",
       "code": "view, err := client.Machines.Live(ctx, pc.ID)\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Println(\"Sign in here, then tell me:\", view.LiveURL) // valid until view.ExpiresAt (ms)\n// ... once they are done\nif _, err := session.Run(ctx, \"I signed in. Carry on.\", nil); err != nil {\n\tlog.Fatal(err)\n}\nif _, err := client.Machines.RevokeLive(ctx, pc.ID); err != nil { // returns the number of links revoked\n\tlog.Fatal(err)\n}"
     },
     {
       "file": "sdks/go.md",
-      "line": 444,
+      "line": 445,
       "title": "Tenants",
       "context": "import (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\tsai \"github.com/simular-ai/sai-sdk/go\"\n)\n\nctx := context.Background()\nclient, err := sai.New(sai.Options{}) // SAI_API_KEY, and SAI_API_URL if set\nif err != nil {\n\tlog.Fatal(err)\n}\nmachines, err := client.Machines.List(ctx)\nif err != nil {\n\tlog.Fatal(err)\n}\npc := machines[0]\n\nsession, err := client.Sessions.Create(ctx, &sai.SessionOptions{Machine: pc.ID})\nif err != nil {\n\tlog.Fatal(err)\n}\nresult, err := session.Run(ctx, \"Open Notepad, type hello, save it to the desktop as hello.txt\", nil)\nif err != nil {\n\tlog.Fatal(err)\n}\n\nfmt.Println(result.Status) // idle, needs_approval or error\nfmt.Println(result.Text)   // Sai's answer\nfmt.Println(result.Usage)  // tokens and cost of this task",
       "code": "import (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\t\"os\"\n\n\tsai \"github.com/simular-ai/sai-sdk/go\"\n)\n\nctx := context.Background()\norg, err := sai.New(sai.Options{APIKey: os.Getenv(\"SAI_ORG_KEY\"), OrgID: \"org_3f9a1c0b7e2d4a6f8c10\"})\nif err != nil {\n\tlog.Fatal(err)\n}\n\ntenant, err := org.Tenants.Create(ctx, \"Riverside Clinic\", &sai.TenantCreateOptions{ExternalID: \"clinic-4821\"})\nif err != nil {\n\tlog.Fatal(err)\n}\nenrollment, err := org.Tenants.CreateEnrollment(ctx, tenant.ID) // hand enrollment.Token to your installer\nif err != nil {\n\tlog.Fatal(err)\n}\nmachines, err := org.TenantMachines.List(ctx, tenant.ID)\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Println(enrollment.ExpiresAt, len(machines))\n\nclinic, err := org.Tenants.Client(ctx, tenant.ID, nil) // acts as the Tenant\nif err != nil {\n\tlog.Fatal(err)\n}\nsession, err := clinic.Sessions.Create(ctx, nil)\nif err != nil {\n\tlog.Fatal(err)\n}\nif _, err := session.Run(ctx, \"Open the calendar and read today's appointments\", nil); err != nil {\n\tlog.Fatal(err)\n}"
     },
     {
       "file": "sdks/go.md",
-      "line": 495,
+      "line": 496,
       "title": "Cloud machines",
       "context": "import (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\tsai \"github.com/simular-ai/sai-sdk/go\"\n)\n\nctx := context.Background()\nclient, err := sai.New(sai.Options{}) // SAI_API_KEY, and SAI_API_URL if set\nif err != nil {\n\tlog.Fatal(err)\n}\nmachines, err := client.Machines.List(ctx)\nif err != nil {\n\tlog.Fatal(err)\n}\npc := machines[0]\n\nsession, err := client.Sessions.Create(ctx, &sai.SessionOptions{Machine: pc.ID})\nif err != nil {\n\tlog.Fatal(err)\n}\nresult, err := session.Run(ctx, \"Open Notepad, type hello, save it to the desktop as hello.txt\", nil)\nif err != nil {\n\tlog.Fatal(err)\n}\n\nfmt.Println(result.Status) // idle, needs_approval or error\nfmt.Println(result.Text)   // Sai's answer\nfmt.Println(result.Usage)  // tokens and cost of this task",
       "code": "import (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\t\"os\"\n\n\tsai \"github.com/simular-ai/sai-sdk/go\"\n)\n\nctx := context.Background()\norg, err := sai.New(sai.Options{APIKey: os.Getenv(\"SAI_ORG_KEY\"), OrgID: \"org_3f9a1c0b7e2d4a6f8c10\"})\nif err != nil {\n\tlog.Fatal(err)\n}\n\nmachine, err := org.TenantMachines.Create(ctx, \"Xk2p9QzR4tLm8vNa3bCd\", &sai.TenantMachineCreateOptions{\n\tOS:        \"windows\",\n\tName:      \"Riverside intake\",\n\tRequestID: \"riverside-intake-1\", // send the same id again if you retry this create\n\tWait:      true,\n})\nif err != nil {\n\tlog.Fatal(err)\n}\nclinic, err := org.Tenants.Client(ctx, \"Xk2p9QzR4tLm8vNa3bCd\", nil)\nif err != nil {\n\tlog.Fatal(err)\n}\nsession, err := clinic.Sessions.Create(ctx, &sai.SessionOptions{Machine: machine.ID})\nif err != nil {\n\tlog.Fatal(err)\n}\nif _, err := session.Run(ctx, \"Open Notepad and type hello\", nil); err != nil {\n\tlog.Fatal(err)\n}\nstate, err := org.TenantMachines.Delete(ctx, \"Xk2p9QzR4tLm8vNa3bCd\", machine.ID)\nif err != nil {\n\tlog.Fatal(err)\n}\nfmt.Println(state) // deleting"
     },
     {
       "file": "sdks/go.md",
-      "line": 548,
+      "line": 549,
       "title": "Usage",
       "context": "import (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\tsai \"github.com/simular-ai/sai-sdk/go\"\n)\n\nctx := context.Background()\nclient, err := sai.New(sai.Options{}) // SAI_API_KEY, and SAI_API_URL if set\nif err != nil {\n\tlog.Fatal(err)\n}\nmachines, err := client.Machines.List(ctx)\nif err != nil {\n\tlog.Fatal(err)\n}\npc := machines[0]\n\nsession, err := client.Sessions.Create(ctx, &sai.SessionOptions{Machine: pc.ID})\nif err != nil {\n\tlog.Fatal(err)\n}\nresult, err := session.Run(ctx, \"Open Notepad, type hello, save it to the desktop as hello.txt\", nil)\nif err != nil {\n\tlog.Fatal(err)\n}\n\nfmt.Println(result.Status) // idle, needs_approval or error\nfmt.Println(result.Text)   // Sai's answer\nfmt.Println(result.Usage)  // tokens and cost of this task",
       "code": "import (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\t\"os\"\n\n\tsai \"github.com/simular-ai/sai-sdk/go\"\n)\n\nctx := context.Background()\norg, err := sai.New(sai.Options{APIKey: os.Getenv(\"SAI_ORG_KEY\"), OrgID: \"org_3f9a1c0b7e2d4a6f8c10\"})\nif err != nil {\n\tlog.Fatal(err)\n}\nusage, err := org.Usage.Get(ctx, &sai.UsageOptions{Granularity: \"month\", From: \"2026-10\", To: \"2026-10\"})\nif err != nil {\n\tlog.Fatal(err)\n}\nfor _, t := range usage.Totals.ByTenant {\n\tfmt.Println(t.Name, t.CostCents)\n}\n\npage, err := org.Usage.Sessions(ctx, \"Xk2p9QzR4tLm8vNa3bCd\", &sai.UsageSessionsOptions{From: \"2026-10-01\", To: \"2026-10-31\"})\nif err != nil {\n\tlog.Fatal(err)\n}\nfor _, s := range page.Sessions {\n\tif s.CostUSD != nil {\n\t\tfmt.Println(s.SessionID, *s.CostUSD)\n\t}\n}"
     },
     {
       "file": "sdks/go.md",
-      "line": 604,
+      "line": 605,
       "title": "Handle an error",
       "context": "import (\n\t\"context\"\n\t\"fmt\"\n\t\"log\"\n\n\tsai \"github.com/simular-ai/sai-sdk/go\"\n)\n\nctx := context.Background()\nclient, err := sai.New(sai.Options{}) // SAI_API_KEY, and SAI_API_URL if set\nif err != nil {\n\tlog.Fatal(err)\n}\nmachines, err := client.Machines.List(ctx)\nif err != nil {\n\tlog.Fatal(err)\n}\npc := machines[0]\n\nsession, err := client.Sessions.Create(ctx, &sai.SessionOptions{Machine: pc.ID})\nif err != nil {\n\tlog.Fatal(err)\n}\nresult, err := session.Run(ctx, \"Open Notepad, type hello, save it to the desktop as hello.txt\", nil)\nif err != nil {\n\tlog.Fatal(err)\n}\n\nfmt.Println(result.Status) // idle, needs_approval or error\nfmt.Println(result.Text)   // Sai's answer\nfmt.Println(result.Usage)  // tokens and cost of this task",
       "code": "import \"errors\"\n\n_, err := client.Machines.Get(ctx, \"m_missing\")\nvar notFound *sai.NotFoundError\nif errors.As(err, &notFound) {\n\tfmt.Println(notFound.Status, notFound.Message) // 404\n}\nvar saiErr *sai.SaiError\nif errors.As(err, &saiErr) {\n\tfmt.Println(saiErr.Code, saiErr.RetryAfter)\n}"
