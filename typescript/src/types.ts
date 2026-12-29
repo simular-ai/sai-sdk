@@ -581,7 +581,7 @@ export interface ExecError {
   kind: string
   message: string
   stack: string | null
-  /** On `blocked`: the refused action. The result's screenshot is the screen the verifier judged. */
+  /** On `blocked`: the refused action. The result's screenshot is the screen the verifier judged, unless the block captured its own. */
   blocked?: ExecBlocked | null
 }
 

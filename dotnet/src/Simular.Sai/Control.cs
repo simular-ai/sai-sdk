@@ -84,10 +84,14 @@ public sealed class ControlLease : IAsyncDisposable
         return ExecResult.Parse(d);
     }
 
+    /// <summary>The signature from before <c>verify</c> and <c>intent</c>, kept so positional callers still compile.</summary>
+    public Task<ExecResult> ExecAsync(string code, TimeSpan? timeout, CancellationToken cancellationToken) =>
+        ExecAsync(code, timeout, false, null, cancellationToken);
+
     /// <summary>
     /// Run code from <c>Learn.CreateAsync</c>: its <c>main</c> with <paramref name="inputs"/> over the
     /// parameters' defaults. <c>main</c>'s return value is <c>result.Result</c>. <paramref name="verify"/>
-    /// and <paramref name="intent"/> work as in <see cref="ExecAsync"/>.
+    /// and <paramref name="intent"/> work as in <see cref="ExecAsync(string, TimeSpan?, bool, string?, CancellationToken)"/>.
     /// </summary>
     public Task<ExecResult> RunAsync(
         LearnResult learned, IReadOnlyDictionary<string, object>? inputs = null, TimeSpan? timeout = null,
@@ -98,14 +102,25 @@ public sealed class ControlLease : IAsyncDisposable
         return RunCodeAsync(learned.Code, args, inputs, timeout, verify, intent, cancellationToken);
     }
 
+    /// <summary>The signature from before <c>verify</c> and <c>intent</c>, kept so positional callers still compile.</summary>
+    public Task<ExecResult> RunAsync(
+        LearnResult learned, IReadOnlyDictionary<string, object>? inputs, TimeSpan? timeout,
+        CancellationToken cancellationToken) =>
+        RunAsync(learned, inputs, timeout, false, null, cancellationToken);
+
     /// <summary>
     /// Run <paramref name="code"/>'s <c>main</c> with <paramref name="inputs"/> as they are.
-    /// <paramref name="verify"/> and <paramref name="intent"/> work as in <see cref="ExecAsync"/>.
+    /// <paramref name="verify"/> and <paramref name="intent"/> work as in <see cref="ExecAsync(string, TimeSpan?, bool, string?, CancellationToken)"/>.
     /// </summary>
     public Task<ExecResult> RunAsync(
         string code, IReadOnlyDictionary<string, object>? inputs = null, TimeSpan? timeout = null,
         bool verify = false, string? intent = null, CancellationToken cancellationToken = default) =>
         RunCodeAsync(code, new JsonObject(), inputs, timeout, verify, intent, cancellationToken);
+
+    /// <summary>The signature from before <c>verify</c> and <c>intent</c>, kept so positional callers still compile.</summary>
+    public Task<ExecResult> RunAsync(
+        string code, IReadOnlyDictionary<string, object>? inputs, TimeSpan? timeout, CancellationToken cancellationToken) =>
+        RunAsync(code, inputs, timeout, false, null, cancellationToken);
 
     private Task<ExecResult> RunCodeAsync(
         string code, JsonObject args, IReadOnlyDictionary<string, object>? inputs, TimeSpan? timeout, bool verify,
@@ -140,7 +155,7 @@ public sealed class ControlLease : IAsyncDisposable
     }
 
     /// <summary>
-    /// The whole screen as image bytes (usually JPEG; use <see cref="ExecAsync"/> for the MIME type).
+    /// The whole screen as image bytes (usually JPEG; use <see cref="ExecAsync(string, TimeSpan?, bool, string?, CancellationToken)"/> for the MIME type).
     /// Needs the computer's screen-capture service; throws <see cref="BlockException"/> where it is off.
     /// </summary>
     public async Task<byte[]> ScreenshotAsync(CancellationToken cancellationToken = default)

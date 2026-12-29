@@ -644,7 +644,7 @@ type ExecError struct {
 	Message string `json:"message"`
 	Stack   string `json:"stack,omitempty"`
 	// Blocked is the refused action, on `blocked`. The result's screenshot is the screen the
-	// verifier judged.
+	// verifier judged, unless the block captured its own.
 	Blocked *ExecBlocked `json:"blocked"`
 }
 

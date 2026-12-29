@@ -337,9 +337,14 @@ public sealed record TrajectoryStep(
 /// <summary>
 /// Why a block failed: <see cref="Kind"/> is <c>exception</c>, <c>timeout</c>, <c>interrupted</c>, or
 /// <c>blocked</c> (the step verifier refused an action; only with <c>verify</c>). On <c>blocked</c>,
-/// <see cref="Blocked"/> is the refused action and the result's screenshot is the screen the verifier judged.
+/// <see cref="Blocked"/> is the refused action, and the result's screenshot is the screen the verifier judged
+/// unless the block captured its own.
 /// </summary>
-public sealed record ExecError(string Kind, string Message, string? Stack, ExecBlocked? Blocked = null);
+public sealed record ExecError(string Kind, string Message, string? Stack)
+{
+    /// <summary>The refused action; only when <see cref="Kind"/> is <c>blocked</c>.</summary>
+    public ExecBlocked? Blocked { get; init; }
+}
 
 /// <summary>
 /// The action the step verifier refused. It did not run, nor did anything after it. <see cref="Call"/> is
@@ -385,7 +390,7 @@ public sealed record ExecResult(
         var b64 = shot.Str("base64");
         var err = d.Get("error");
         var error = err.Truthy()
-            ? new ExecError(err.Str("kind") ?? "", err.Str("message") ?? "", err.Str("stack"), ExecBlocked.Parse(err.Get("blocked")))
+            ? new ExecError(err.Str("kind") ?? "", err.Str("message") ?? "", err.Str("stack")) { Blocked = ExecBlocked.Parse(err.Get("blocked")) }
             : null;
         return new(
             d.Opaque("result"), d.Strings("logs"), error, string.IsNullOrEmpty(b64) ? null : Convert.FromBase64String(b64),

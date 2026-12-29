@@ -318,7 +318,8 @@ module Sai
 
   # Why a block failed: +kind+ is +exception+, +timeout+, +interrupted+, or +blocked+ (the step
   # verifier refused an action; only with +verify+). On +blocked+, +blocked+ is the refused action
-  # (an ExecBlocked) and the result's screenshot is the screen the verifier judged.
+  # (an ExecBlocked) and the result's screenshot is the screen the verifier judged,
+  # unless the block captured its own.
   ExecError = Struct.new(:kind, :message, :stack, :blocked, keyword_init: true)
 
   # The action the step verifier refused. It did not run, nor did anything after it. +call+ is the

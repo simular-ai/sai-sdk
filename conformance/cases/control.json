@@ -326,7 +326,7 @@
               "result": null,
               "error": {
                 "kind": "blocked",
-                "message": "The step verifier stopped page.click({\"ref\":\"e12\"}) before it ran: it opens the login page, which the block's intent does not need. Nothing after it ran. If the action is right, pass verify: false in that call's arguments.",
+                "message": "The step verifier stopped page.click({\"ref\":\"e12\"}) before it ran, so nothing after it in the block ran. Reason: It opens the login page, which reading a title does not need. If the action is right, give that call `verify: false` to run it without a check.",
                 "stack": null,
                 "blocked": {
                   "call": "page.click({\"ref\":\"e12\"})",
@@ -410,7 +410,7 @@
               "logs": [],
               "error": {
                 "kind": "blocked",
-                "message": "The step verifier stopped page.click({\"ref\":\"e12\"}) before it ran: it opens the login page, which the block's intent does not need. Nothing after it ran. If the action is right, pass verify: false in that call's arguments.",
+                "message": "The step verifier stopped page.click({\"ref\":\"e12\"}) before it ran, so nothing after it in the block ran. Reason: It opens the login page, which reading a title does not need. If the action is right, give that call `verify: false` to run it without a check.",
                 "blocked": {
                   "call": "page.click({\"ref\":\"e12\"})",
                   "intent": "Open the login page",

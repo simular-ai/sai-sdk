@@ -435,7 +435,8 @@ class ExecError:
     message: str
     stack: Optional[str] = None
     blocked: Optional[ExecBlocked] = None
-    """On `blocked`: the refused action. The result's screenshot is the screen the verifier judged."""
+    """On `blocked`: the refused action. The result's screenshot is the screen the verifier judged,
+    unless the block captured its own."""
 
 
 @dataclass

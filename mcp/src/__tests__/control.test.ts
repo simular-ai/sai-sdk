@@ -56,7 +56,8 @@ describe('control tools', () => {
       logs: [],
       error: {
         kind: 'blocked',
-        message: 'The step verifier stopped page.click({"ref":"e12"}) before it ran.',
+        message:
+          'The step verifier stopped page.click({"ref":"e12"}) before it ran, so nothing after it in the block ran. Reason: It opens the login page, which reading a title does not need. If the action is right, give that call `verify: false` to run it without a check.',
         blocked: {
           call: 'page.click({"ref":"e12"})',
           reason: 'It opens the login page, which reading a title does not need.',
