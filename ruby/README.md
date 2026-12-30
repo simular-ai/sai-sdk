@@ -175,9 +175,12 @@ puts r.error.message, r.error.blocked.call if r.error&.kind == "blocked"
 p r.verification # checked, skipped, unchecked, unchecked_reason
 ```
 
-If you are sure a refused call is right, add `verify: false` to that call's own arguments in the
-Simulang code, e.g. `await page.click({ ref: 'e12', intent: 'Open the story', verify: false })`, and
-run it again. `run` takes the same options.
+The calls before `r.error.blocked.call` already ran, so do not send the same code again: a payment or a
+message sent before the refused call would happen twice. Take a new snapshot or screenshot, then send
+only the calls that are left. If you have looked at the screen and decided the check was wrong, add
+`verify: false` to that call's own arguments in the code you send, e.g.
+`await page.click({ ref: 'e12', intent: 'Open the story', verify: false })`. Only that call skips the
+check. `run` takes the same options.
 
 ## Learn code from turns (research preview)
 

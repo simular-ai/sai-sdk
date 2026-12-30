@@ -133,7 +133,8 @@ export const controlToolDescriptions: Record<keyof typeof controlToolSchemas, st
     'error.kind: exception | timeout | interrupted | blocked. ' +
     'With verify: true, Sai checks each action that changes something before it runs; blocked means it refused one: ' +
     'error.blocked says which call and why, nothing after it ran, and the screenshot is the screen it judged. ' +
-    "If the action is right, run it again with `verify: false` in that call's arguments. verification counts the checks. " +
+    'The actions before the refused call already ran, so do not send the same block again: take a new snapshot, then send only the actions that are left. ' +
+    "Add `verify: false` to that call's arguments only if the check was wrong. verification counts the checks. " +
     'If control has ended (closed, idle, taken by a Sai task, or the computer stopped answering) it fails with ' +
     '410 control_closed and a reason: call sai_control_open again for a fresh lease.\n\n' +
     'Quick reference: `await machine.exec({ command })`, `var page = await machine.browser.newtab(url)`, ' +
