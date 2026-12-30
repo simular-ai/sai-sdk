@@ -190,6 +190,13 @@ class ConformanceTest {
       return o;
     }
 
+    private static ExecOptions execOpts(Map<String, Object> a) {
+      return new ExecOptions()
+          .timeout(millis(a, "timeout_ms"))
+          .verify(Boolean.TRUE.equals(a.get("verify")))
+          .intent(str(a, "intent"));
+    }
+
     private static Duration millis(Map<String, Object> a, String key) {
       return a.containsKey(key) ? Duration.ofMillis(((Number) a.get(key)).longValue()) : null;
     }
@@ -453,12 +460,12 @@ class ConformanceTest {
     private static Object lease(ControlLease l, String method, Map<String, Object> a) {
       switch (method) {
         case "exec":
-          return l.exec(str(a, "code"), millis(a, "timeout_ms"));
+          return l.exec(str(a, "code"), execOpts(a));
         case "run": {
           Map<String, Object> inputs = (Map<String, Object>) a.getOrDefault("inputs", Map.of());
           return a.get("learned") instanceof LearnResult learned
-              ? l.run(learned, inputs, millis(a, "timeout_ms"))
-              : l.run(str(a, "learned"), inputs, millis(a, "timeout_ms"));
+              ? l.run(learned, inputs, execOpts(a))
+              : l.run(str(a, "learned"), inputs, execOpts(a));
         }
         case "shell":
           return l.shell(str(a, "command"), str(a, "cwd"), millis(a, "timeout_ms"));

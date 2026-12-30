@@ -53,10 +53,29 @@ public sealed class ControlLease : IAsyncDisposable
     /// that throws, times out or is interrupted still returns: check <c>result.Error</c>. Throws
     /// <see cref="GoneException"/> once the lease has ended: open again.
     /// </summary>
-    public async Task<ExecResult> ExecAsync(string code, TimeSpan? timeout = null, CancellationToken cancellationToken = default)
+    /// <param name="code">The Simulang block.</param>
+    /// <param name="timeout">How long the block may run. Default 2 minutes, at most 5.</param>
+    /// <param name="verify">
+    /// Check each action that changes something (click, type, key press, navigation, file write) with
+    /// the step verifier before it runs, and stop the block at an action it refuses: the result's
+    /// <c>Error.Kind</c> is then <c>blocked</c> and <c>Error.Blocked</c> says which call and why. Each
+    /// check is a billed model call. To run one call without a check, pass <c>verify: false</c> in that
+    /// call's arguments in the Simulang code, e.g. <c>await page.click({ ref: 'e12', intent: '...', verify: false })</c>.
+    /// </param>
+    /// <param name="intent">
+    /// What the block is for, e.g. "Read the title of the top story on Hacker News" (at most 2000
+    /// characters). With <paramref name="verify"/>, the verifier judges each action against it, along
+    /// with the action's own <c>intent</c>. Ignored without <paramref name="verify"/>.
+    /// </param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    public async Task<ExecResult> ExecAsync(
+        string code, TimeSpan? timeout = null, bool verify = false, string? intent = null,
+        CancellationToken cancellationToken = default)
     {
         var body = new JsonObject { ["code"] = code };
         if (timeout is { } t) body["timeoutMs"] = (long)t.TotalMilliseconds;
+        if (verify) body["verify"] = true;
+        if (!string.IsNullOrEmpty(intent)) body["intent"] = intent;
         var d = await _http.JsonAsync(HttpMethod.Post, $"{_path}/exec", new RequestOptions
         {
             Json = body,
@@ -65,30 +84,50 @@ public sealed class ControlLease : IAsyncDisposable
         return ExecResult.Parse(d);
     }
 
+    /// <summary>The signature from before <c>verify</c> and <c>intent</c>, kept so positional callers still compile.</summary>
+    public Task<ExecResult> ExecAsync(string code, TimeSpan? timeout, CancellationToken cancellationToken) =>
+        ExecAsync(code, timeout, false, null, cancellationToken);
+
     /// <summary>
     /// Run code from <c>Learn.CreateAsync</c>: its <c>main</c> with <paramref name="inputs"/> over the
-    /// parameters' defaults. <c>main</c>'s return value is <c>result.Result</c>.
+    /// parameters' defaults. <c>main</c>'s return value is <c>result.Result</c>. <paramref name="verify"/>
+    /// and <paramref name="intent"/> work as in <see cref="ExecAsync(string, TimeSpan?, bool, string?, CancellationToken)"/>.
     /// </summary>
     public Task<ExecResult> RunAsync(
         LearnResult learned, IReadOnlyDictionary<string, object>? inputs = null, TimeSpan? timeout = null,
-        CancellationToken cancellationToken = default)
+        bool verify = false, string? intent = null, CancellationToken cancellationToken = default)
     {
         var args = new JsonObject();
         foreach (var p in learned.Parameters) args[p.Name] = p.DefaultValue;
-        return RunCodeAsync(learned.Code, args, inputs, timeout, cancellationToken);
+        return RunCodeAsync(learned.Code, args, inputs, timeout, verify, intent, cancellationToken);
     }
 
-    /// <summary>Run <paramref name="code"/>'s <c>main</c> with <paramref name="inputs"/> as they are.</summary>
+    /// <summary>The signature from before <c>verify</c> and <c>intent</c>, kept so positional callers still compile.</summary>
+    public Task<ExecResult> RunAsync(
+        LearnResult learned, IReadOnlyDictionary<string, object>? inputs, TimeSpan? timeout,
+        CancellationToken cancellationToken) =>
+        RunAsync(learned, inputs, timeout, false, null, cancellationToken);
+
+    /// <summary>
+    /// Run <paramref name="code"/>'s <c>main</c> with <paramref name="inputs"/> as they are.
+    /// <paramref name="verify"/> and <paramref name="intent"/> work as in <see cref="ExecAsync(string, TimeSpan?, bool, string?, CancellationToken)"/>.
+    /// </summary>
     public Task<ExecResult> RunAsync(
         string code, IReadOnlyDictionary<string, object>? inputs = null, TimeSpan? timeout = null,
-        CancellationToken cancellationToken = default) =>
-        RunCodeAsync(code, new JsonObject(), inputs, timeout, cancellationToken);
+        bool verify = false, string? intent = null, CancellationToken cancellationToken = default) =>
+        RunCodeAsync(code, new JsonObject(), inputs, timeout, verify, intent, cancellationToken);
+
+    /// <summary>The signature from before <c>verify</c> and <c>intent</c>, kept so positional callers still compile.</summary>
+    public Task<ExecResult> RunAsync(
+        string code, IReadOnlyDictionary<string, object>? inputs, TimeSpan? timeout, CancellationToken cancellationToken) =>
+        RunAsync(code, inputs, timeout, false, null, cancellationToken);
 
     private Task<ExecResult> RunCodeAsync(
-        string code, JsonObject args, IReadOnlyDictionary<string, object>? inputs, TimeSpan? timeout, CancellationToken cancellationToken)
+        string code, JsonObject args, IReadOnlyDictionary<string, object>? inputs, TimeSpan? timeout, bool verify,
+        string? intent, CancellationToken cancellationToken)
     {
         foreach (var (k, v) in inputs ?? new Dictionary<string, object>()) args[k] = J.ToNode(v);
-        return ExecAsync($"{code}\nawait main({J.Stringify(args)})", timeout, cancellationToken);
+        return ExecAsync($"{code}\nawait main({J.Stringify(args)})", timeout, verify, intent, cancellationToken);
     }
 
     /// <summary>Run a shell command on the computer.</summary>
@@ -97,14 +136,14 @@ public sealed class ControlLease : IAsyncDisposable
     {
         var args = new JsonObject { ["command"] = command };
         if (!string.IsNullOrEmpty(cwd)) args["cwd"] = cwd;
-        var r = Check(await ExecAsync($"await machine.exec({J.Stringify(args)})", timeout, cancellationToken).ConfigureAwait(false));
+        var r = Check(await ExecAsync($"await machine.exec({J.Stringify(args)})", timeout, cancellationToken: cancellationToken).ConfigureAwait(false));
         var v = r.Result ?? default;
         return new ShellResult(v.Str("stdout") ?? "", v.Str("stderr") ?? "", v.Int("exitCode") ?? 0, v.Truthy("timedOut"));
     }
 
     public async Task<string> ReadFileAsync(string path, CancellationToken cancellationToken = default)
     {
-        var r = Check(await ExecAsync($"await machine.readFile({J.Stringify(new JsonObject { ["path"] = path })})", null, cancellationToken)
+        var r = Check(await ExecAsync($"await machine.readFile({J.Stringify(new JsonObject { ["path"] = path })})", cancellationToken: cancellationToken)
             .ConfigureAwait(false));
         return r.Result is { ValueKind: JsonValueKind.String } s ? s.GetString()! : r.Result?.GetRawText() ?? "";
     }
@@ -112,16 +151,16 @@ public sealed class ControlLease : IAsyncDisposable
     public async Task WriteFileAsync(string path, string text, CancellationToken cancellationToken = default)
     {
         var args = new JsonObject { ["path"] = path, ["text"] = text, ["overwrite"] = true };
-        Check(await ExecAsync($"await machine.writeToFile({J.Stringify(args)})", null, cancellationToken).ConfigureAwait(false));
+        Check(await ExecAsync($"await machine.writeToFile({J.Stringify(args)})", cancellationToken: cancellationToken).ConfigureAwait(false));
     }
 
     /// <summary>
-    /// The whole screen as image bytes (usually JPEG; use <see cref="ExecAsync"/> for the MIME type).
+    /// The whole screen as image bytes (usually JPEG; use <see cref="ExecAsync(string, TimeSpan?, bool, string?, CancellationToken)"/> for the MIME type).
     /// Needs the computer's screen-capture service; throws <see cref="BlockException"/> where it is off.
     /// </summary>
     public async Task<byte[]> ScreenshotAsync(CancellationToken cancellationToken = default)
     {
-        var r = Check(await ExecAsync("var __sai_page = await machine.pageContent(); null", null, cancellationToken).ConfigureAwait(false));
+        var r = Check(await ExecAsync("var __sai_page = await machine.pageContent(); null", cancellationToken: cancellationToken).ConfigureAwait(false));
         return r.Screenshot
             ?? throw new BlockException("exception", r.ScreenshotOmitted ? "screenshot too large to return" : "no screenshot");
     }

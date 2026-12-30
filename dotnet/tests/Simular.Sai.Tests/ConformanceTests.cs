@@ -354,12 +354,12 @@ public class ConformanceTests(MockServer server) : IClassFixture<MockServer>
     {
         switch (method)
         {
-            case "exec": return await l.ExecAsync(a.S("code"), a.OptMs("timeout_ms"));
+            case "exec": return await l.ExecAsync(a.S("code"), a.OptMs("timeout_ms"), a.OptB("verify") ?? false, a.OptS("intent"));
             case "run":
                 return a.Ref("learned") switch
                 {
-                    LearnResult learned => await l.RunAsync(learned, a.Map("inputs"), a.OptMs("timeout_ms")),
-                    string code => await l.RunAsync(code, a.Map("inputs"), a.OptMs("timeout_ms")),
+                    LearnResult learned => await l.RunAsync(learned, a.Map("inputs"), a.OptMs("timeout_ms"), a.OptB("verify") ?? false, a.OptS("intent")),
+                    string code => await l.RunAsync(code, a.Map("inputs"), a.OptMs("timeout_ms"), a.OptB("verify") ?? false, a.OptS("intent")),
                     var x => throw new InvalidOperationException($"not learned code: {x}"),
                 };
             case "shell": return await l.ShellAsync(a.S("command"), a.OptS("cwd"), a.OptMs("timeout_ms"));

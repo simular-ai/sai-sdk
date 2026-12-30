@@ -39,7 +39,7 @@ public final class ControlLease implements AutoCloseable {
   }
 
   public ExecResult exec(String code) {
-    return exec(code, null);
+    return exec(code, (ExecOptions) null);
   }
 
   /**
@@ -50,19 +50,30 @@ public final class ControlLease implements AutoCloseable {
    * block.
    */
   public ExecResult exec(String code, Duration timeout) {
+    return exec(code, new ExecOptions().timeout(timeout));
+  }
+
+  /**
+   * Run one Simulang block with options (null: none). With {@code verify}, the step verifier checks
+   * each action first; see {@link ExecOptions}.
+   */
+  public ExecResult exec(String code, ExecOptions opts) {
+    Duration timeout = opts != null ? opts.timeout : null;
     Map<String, Object> body = new LinkedHashMap<>();
     body.put("code", code);
     if (timeout != null) body.put("timeoutMs", timeout.toMillis());
+    if (opts != null && opts.verify) body.put("verify", true);
+    if (opts != null && opts.intent != null && !opts.intent.isEmpty()) body.put("intent", opts.intent);
     Duration wait = (timeout != null ? timeout : EXEC_TIMEOUT).plus(EXEC_SLACK);
     return ExecResult.parse(http.object("POST", path + "/exec", Http.Req.json(body).timeout(wait)));
   }
 
   public ExecResult run(LearnResult learned) {
-    return run(learned, Map.of(), null);
+    return run(learned, Map.of(), (ExecOptions) null);
   }
 
   public ExecResult run(LearnResult learned, Map<String, ?> inputs) {
-    return run(learned, inputs, null);
+    return run(learned, inputs, (ExecOptions) null);
   }
 
   /**
@@ -71,23 +82,33 @@ public final class ControlLease implements AutoCloseable {
    * {@code result.result()}.
    */
   public ExecResult run(LearnResult learned, Map<String, ?> inputs, Duration timeout) {
+    return run(learned, inputs, new ExecOptions().timeout(timeout));
+  }
+
+  /** As {@link #run(LearnResult, Map, Duration)}, with options (null: none); see {@link ExecOptions}. */
+  public ExecResult run(LearnResult learned, Map<String, ?> inputs, ExecOptions opts) {
     Map<String, Object> args = new LinkedHashMap<>();
     for (LearnParameter p : learned.parameters()) args.put(p.name(), p.defaultValue());
     if (inputs != null) args.putAll(inputs);
-    return exec(learned.code() + "\nawait main(" + Json.stringify(args) + ")", timeout);
+    return exec(learned.code() + "\nawait main(" + Json.stringify(args) + ")", opts);
   }
 
   public ExecResult run(String code) {
-    return run(code, Map.of(), null);
+    return run(code, Map.of(), (ExecOptions) null);
   }
 
   public ExecResult run(String code, Map<String, ?> inputs) {
-    return run(code, inputs, null);
+    return run(code, inputs, (ExecOptions) null);
   }
 
   /** Run code that defines {@code main}, with {@code inputs} as is. */
   public ExecResult run(String code, Map<String, ?> inputs, Duration timeout) {
-    return exec(code + "\nawait main(" + Json.stringify(inputs == null ? Map.of() : inputs) + ")", timeout);
+    return run(code, inputs, new ExecOptions().timeout(timeout));
+  }
+
+  /** As {@link #run(String, Map, Duration)}, with options (null: none); see {@link ExecOptions}. */
+  public ExecResult run(String code, Map<String, ?> inputs, ExecOptions opts) {
+    return exec(code + "\nawait main(" + Json.stringify(inputs == null ? Map.of() : inputs) + ")", opts);
   }
 
   public ShellResult shell(String command) {

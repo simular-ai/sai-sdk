@@ -12,6 +12,26 @@ import type { Http } from './http.js'
 import { idOf, type MachineRef } from './machines.js'
 import { parseExecResult, type ExecResult, type LearnResult } from './types.js'
 
+/** Options of `ControlLease.exec` and `run`. */
+export interface ExecOptions {
+  /** How long the block may run, in ms. Default 120000 (2 minutes), at most 300000. */
+  timeoutMs?: number
+  /**
+   * Check each action that changes something (click, type, key press, navigation, file write)
+   * with the step verifier before it runs, and stop the block at an action it refuses: the result
+   * then has `error.kind` `blocked` and `error.blocked`. Each check is a billed model call. To run
+   * one call without a check, pass `verify: false` in that call's arguments in the Simulang code,
+   * e.g. `await page.click({ ref: 'e12', intent: '...', verify: false })`.
+   */
+  verify?: boolean
+  /**
+   * What the block is for, e.g. "Read the title of the top story on Hacker News" (at most 2000
+   * characters). With `verify`, the verifier judges each action against it, along with the
+   * action's own `intent`. Ignored without `verify`.
+   */
+  intent?: string
+}
+
 function controlPath(machineId: string): string {
   return `/v1/machines/${encodeURIComponent(machineId)}/control`
 }
@@ -55,10 +75,13 @@ export class ControlLease {
    * needs. A block that throws, times out or is interrupted still resolves:
    * check `result.error`. Throws `GoneError` once the lease has ended (closed,
    * idle, taken by a Sai task, or the computer stopped answering): open again.
+   * With `verify`, the step verifier checks each action first; see `ExecOptions`.
    */
-  async exec(code: string, opts: { timeoutMs?: number } = {}): Promise<ExecResult> {
+  async exec(code: string, opts: ExecOptions = {}): Promise<ExecResult> {
     const body: Record<string, unknown> = { code }
     if (opts.timeoutMs !== undefined) body.timeoutMs = opts.timeoutMs
+    if (opts.verify) body.verify = true
+    if (opts.intent) body.intent = opts.intent
     const d = await this.http.json<Record<string, unknown>>('POST', `${this.path}/exec`, {
       json: body,
       timeoutMs: (opts.timeoutMs ?? 120_000) + 45_000,
@@ -74,7 +97,7 @@ export class ControlLease {
   async run(
     learned: LearnResult | string,
     inputs: Record<string, string | number | boolean> = {},
-    opts: { timeoutMs?: number } = {},
+    opts: ExecOptions = {},
   ): Promise<ExecResult> {
     const code = typeof learned === 'string' ? learned : learned.code
     const defaults =

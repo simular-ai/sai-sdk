@@ -557,11 +557,44 @@ export function parseTrajectoryStep(d: Json): TrajectoryStep {
   }
 }
 
+/** The action the step verifier refused (`ExecError.kind` `blocked`). It did not run, nor did anything after it. */
+export interface ExecBlocked {
+  /** The refused call, e.g. `page.click({"ref":"e12"})`. */
+  call: string
+  /** The call's own `intent`, when it had one. */
+  intent: string | null
+  /** Why, in one sentence, when the verifier said. */
+  reason: string | null
+  /** The rule it named, e.g. `off_task`. */
+  rule: string | null
+  /** How sure the verifier was that the action is wrong, from 0 to 1. */
+  score: number
+  /** The score at which it refuses. */
+  threshold: number
+}
+
 export interface ExecError {
-  /** `exception`, `timeout` or `interrupted`. */
+  /**
+   * `exception`, `timeout`, `interrupted`, or `blocked` (the step verifier refused an action;
+   * only with `verify`).
+   */
   kind: string
   message: string
   stack: string | null
+  /** On `blocked`: the refused action. The result's screenshot is the screen the verifier judged, unless the block captured its own. */
+  blocked?: ExecBlocked | null
+}
+
+/** What the step verifier did in a block sent with `verify`. Scrolls and pointer moves are not checked. */
+export interface ExecVerification {
+  /** Actions the verifier checked and let run. */
+  checked: number
+  /** Actions the code ran with `verify: false`. */
+  skipped: number
+  /** Actions that ran without a check because the check could not be made (e.g. no credits left). */
+  unchecked: number
+  /** Why, for the first unchecked action. */
+  uncheckedReason: string | null
 }
 
 /** What one Simulang block returned. A block that threw is still a result: check `error`. */
@@ -578,8 +611,34 @@ export interface ExecResult {
   screenshotOmitted: boolean
   variables: Json[]
   durationMs: number
+  /** Only when the block was sent with `verify`. */
+  verification?: ExecVerification | null
   ok: boolean
   raw: Json
+}
+
+function parseExecBlocked(v: unknown): ExecBlocked | null {
+  if (!v || typeof v !== 'object') return null
+  const b = v as Json
+  return {
+    call: str(b.call) ?? '',
+    intent: str(b.intent) ?? null,
+    reason: str(b.reason) ?? null,
+    rule: str(b.rule) ?? null,
+    score: num(b.score),
+    threshold: num(b.threshold),
+  }
+}
+
+function parseExecVerification(v: unknown): ExecVerification | null {
+  if (!v || typeof v !== 'object') return null
+  const d = v as Json
+  return {
+    checked: num(d.checked),
+    skipped: num(d.skipped),
+    unchecked: num(d.unchecked),
+    uncheckedReason: str(d.uncheckedReason) ?? null,
+  }
 }
 
 export function parseExecResult(d: Json): ExecResult {
@@ -589,7 +648,12 @@ export function parseExecResult(d: Json): ExecResult {
   const b64 = str(shot.base64)
   const screenshot = b64 ? Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)) : null
   const error = err
-    ? { kind: str(err.kind) ?? '', message: str(err.message) ?? '', stack: str(err.stack) ?? null }
+    ? {
+        kind: str(err.kind) ?? '',
+        message: str(err.message) ?? '',
+        stack: str(err.stack) ?? null,
+        blocked: parseExecBlocked(err.blocked),
+      }
     : null
   return {
     result: d.result ?? null,
@@ -601,6 +665,7 @@ export function parseExecResult(d: Json): ExecResult {
     screenshotOmitted: Boolean(obs.screenshotOmitted),
     variables: Array.isArray(d.variables) ? (d.variables as Json[]) : [],
     durationMs: num(d.durationMs),
+    verification: parseExecVerification(d.verification),
     ok: error === null,
     raw: d,
   }

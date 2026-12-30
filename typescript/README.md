@@ -226,9 +226,29 @@ With TypeScript 5.2+ and a runtime that supports explicit resource management, `
 closes it for you.
 
 `exec()` resolves with an `ExecResult`; a block that threw still resolves, so check `r.error`
-(`exception`, `timeout`, `interrupted`). Use `var`, not `let`/`const`, for values the next block needs.
+(`exception`, `timeout`, `interrupted`, or `blocked` with `verify`). Use `var`, not `let`/`const`, for values the next block needs.
 `lease.screenshot()` grabs the whole screen; it needs the computer's screen-capture service, and where that is
 off it throws `BlockError`.
+
+### Check each action before it runs
+
+`verify: true` has Sai's step verifier check each action that changes something (a click, typing, a key
+press, going to a page, writing a file) before it runs. When it refuses one, nothing from that call on
+runs: `r.error.kind` is `blocked`, `r.error.blocked` names the call and says why, and the screenshot is the screen it
+judged. `intent` tells the verifier what the block is for. Each check is a billed model call.
+
+```ts
+const r = await lease.exec(code, { verify: true, intent: 'Read the title of the top story' })
+if (r.error?.kind === 'blocked') console.log(r.error.message, r.error.blocked?.call)
+console.log(r.verification) // { checked, skipped, unchecked, uncheckedReason }
+```
+
+The calls before `r.error.blocked.call` already ran, so do not send the same code again: a payment or a
+message sent before the refused call would happen twice. Take a new snapshot or screenshot, then send
+only the calls that are left. If you have looked at the screen and decided the check was wrong, add
+`verify: false` to that call's own arguments in the code you send, e.g.
+`await page.click({ ref: 'e12', intent: 'Open the story', verify: false })`. Only that call skips the
+check. `run()` takes the same options.
 
 ## Learn code from turns (research preview)
 

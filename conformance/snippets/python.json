@@ -1,8 +1,6 @@
 {
   "source": {
-    "repo": "simular-ai/sai-platform",
-    "ref": "main",
-    "commit": "e9e62c32067d45d5af72c5f7aa4a5d29cbb3c54e"
+    "docs": "/Users/simularai/Projects/simular/sai-platform-wt-verify/src/docs/content"
   },
   "snippets": [
     {
@@ -35,7 +33,7 @@
     },
     {
       "file": "api-reference/authentication.md",
-      "line": 25,
+      "line": 23,
       "title": "Check a key",
       "context": "",
       "code": "from sai import Sai\n\nsai = Sai()\nme = sai.auth.check()\nprint(me.user_id, me.auth_type)  # apiKey"
@@ -56,21 +54,28 @@
     },
     {
       "file": "api-reference/control.md",
-      "line": 284,
+      "line": 296,
+      "title": "Run a block with checks",
+      "context": "from sai import Sai\n\nsai = Sai()\nwith sai.control.open(\"m_7f2a\") as lease:\n    r = lease.exec(\n        \"var r = await machine.exec({ command: 'hostname' }); r.stdout.trim()\",\n        timeout_ms=60000,\n    )\n    print(r.result)",
+      "code": "r = lease.exec(\n    \"await page.click({ ref: 'e5', intent: 'open the top story' })\",\n    verify=True,\n    intent=\"Read the title of the top story on Hacker News\",\n)"
+    },
+    {
+      "file": "api-reference/control.md",
+      "line": 423,
       "title": "Interrupt the running block",
       "context": "",
       "code": "from sai import Sai\n\nsai = Sai()\nlease = sai.control.open(\"m_7f2a\")\nprint(lease.interrupt())"
     },
     {
       "file": "api-reference/control.md",
-      "line": 366,
+      "line": 505,
       "title": "Read the lease",
       "context": "",
       "code": "from sai import Sai\n\nsai = Sai()\nlease = sai.control.open(\"m_7f2a\")\nprint(lease.get())"
     },
     {
       "file": "api-reference/control.md",
-      "line": 454,
+      "line": 593,
       "title": "Close the lease",
       "context": "",
       "code": "from sai import Sai\n\nsai = Sai()\nlease = sai.control.open(\"m_7f2a\")\nlease.close()"
@@ -98,49 +103,49 @@
     },
     {
       "file": "api-reference/learn.md",
-      "line": 46,
+      "line": 48,
       "title": "Learn code from a turn",
       "context": "",
       "code": "from sai import Sai\n\nsai = Sai()\nlearned = sai.learn.create(\n    [\"turn_vzjz62w7j7jvOilZ6zBL\"],\n    task_template=\"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n)\nprint(learned.code)"
     },
     {
       "file": "api-reference/learn.md",
-      "line": 236,
+      "line": 240,
       "title": "Run learned code in a lease",
       "context": "",
       "code": "from sai import Sai\n\nsai = Sai()\nlearned = sai.learn.get(\"learn_3Fq9cT1kZ0aJ\")\nwith sai.control.open(\"m_7f2a\") as lease:\n    r = lease.run(learned, {\"newsSite\": \"TechCrunch\", \"topic\": \"Fintech\", \"fileName\": \"techcrunch_fintech.txt\"}, timeout_ms=300000)\n    print(r.result)"
     },
     {
       "file": "api-reference/learn.md",
-      "line": 369,
+      "line": 375,
       "title": "Start a learn job from a task",
       "context": "",
-      "code": "from sai import Sai\n\nsai = Sai()\njob = sai.learn.create(\n    task_template=\"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    inputs={\"newsSite\": \"TechCrunch\", \"topic\": \"AI\", \"fileName\": \"techcrunch_headlines.txt\"},\n    criteria=\"techcrunch_headlines.txt is saved and holds, one per line, the headlines of the AI articles TechCrunch published today\",\n    max_iterations=3,\n    rollouts=3,\n)\ndone = sai.learn.wait(job)\nprint(done.status, done.test_result, done.code)"
+      "code": "from sai import Sai\n\nsai = Sai()\njob = sai.learn.create(\n    task_template=\"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    inputs={\"newsSite\": \"TechCrunch\", \"topic\": \"AI\", \"fileName\": \"techcrunch_headlines.txt\"},\n    criteria=\"techcrunch_headlines.txt is saved and holds only the headlines of the AI articles TechCrunch published today, one per line, with no text left from earlier runs\",\n    max_iterations=3,\n    rollouts=3,\n)\ndone = sai.learn.wait(job)\nprint(done.status, done.test_result, done.code)"
     },
     {
       "file": "api-reference/learn.md",
-      "line": 501,
+      "line": 509,
       "title": "Read a learn job",
       "context": "",
       "code": "from sai import Sai\n\nsai = Sai()\njob = sai.learn.get(\"learn_LIEHFGsRU4H3\")\nprint(job.status, job.progress)"
     },
     {
       "file": "api-reference/learn.md",
-      "line": 640,
+      "line": 649,
       "title": "Read a run of a learn job",
       "context": "from sai import Sai\n\nsai = Sai()\njob = sai.learn.get(\"learn_LIEHFGsRU4H3\")\nprint(job.status, job.progress)",
       "code": "run = sai.learn.rollout(\"learn_LIEHFGsRU4H3\", 1, 2)\nprint(run.run, run.judgement)"
     },
     {
       "file": "api-reference/learn.md",
-      "line": 680,
+      "line": 689,
       "title": "Cancel a learn job",
       "context": "from sai import Sai\n\nsai = Sai()\njob = sai.learn.get(\"learn_LIEHFGsRU4H3\")\nprint(job.status, job.progress)",
       "code": "sai.learn.cancel(\"learn_LIEHFGsRU4H3\")"
     },
     {
       "file": "api-reference/learn.md",
-      "line": 731,
+      "line": 740,
       "title": "Read a learn result",
       "context": "",
       "code": "from sai import Sai\n\nsai = Sai()\nlearned = sai.learn.get(\"learn_3Fq9cT1kZ0aJ\")\nprint(learned.status)"
@@ -154,7 +159,7 @@
     },
     {
       "file": "api-reference/machines.md",
-      "line": 194,
+      "line": 202,
       "title": "Watch a computer's screen",
       "context": "",
       "code": "from sai import Sai\n\nsai = Sai()\nlive = sai.machines.live(\"m_7f2a\")\nprint(live)"
@@ -262,11 +267,11 @@
       "line": 276,
       "title": "Learn a reliable function from a task",
       "context": "from sai import Evaluation, Sai\n\nsai = Sai()\npc = sai.machines.list()[0]\nsession = sai.sessions.create(machine=pc)\nturn = session.send(\n    \"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    inputs={\"newsSite\": \"TechCrunch\", \"topic\": \"AI\", \"fileName\": \"techcrunch_headlines.txt\"},\n    record_trajectory=True,\n)\nprint(turn.id)",
-      "code": "job = sai.learn.create(\n    task_template=\"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    inputs={\"newsSite\": \"TechCrunch\", \"topic\": \"AI\", \"fileName\": \"techcrunch_headlines.txt\"},\n    criteria=\"techcrunch_headlines.txt is saved and holds, one per line, the headlines of the AI articles TechCrunch published today\",\n    max_iterations=3,\n    rollouts=3,\n    # Before the agent run and before every run: close the browser tabs and Notepad.\n    reset={\"code\": \"\"\"\nfor (const t of await machine.browser.listTabs()) await machine.browser.closeTab(t.tabId)\nfor (const w of await machine.getWindow(\"Notepad\")) await w.close()\n\"\"\"},\n)\ndone = sai.learn.wait(job)\nprint(done.test_result)   # passed 3 of 3 runs, on these inputs\nprint(done.code)"
+      "code": "job = sai.learn.create(\n    task_template=\"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    inputs={\"newsSite\": \"TechCrunch\", \"topic\": \"AI\", \"fileName\": \"techcrunch_headlines.txt\"},\n    criteria=\"techcrunch_headlines.txt is saved and holds only the headlines of the AI articles TechCrunch published today, one per line, with no text left from earlier runs\",\n    max_iterations=3,\n    rollouts=3,\n)\ndone = sai.learn.wait(job)\nprint(done.test_result)   # passed 3 of 3 runs, on these inputs\nprint(done.code)"
     },
     {
       "file": "concepts/sessions.md",
-      "line": 79,
+      "line": 77,
       "title": "List sessions",
       "context": "",
       "code": "from sai import Sai\n\nsai = Sai()\nfor s in sai.sessions.list(machine=sai.machines.list()[0]):\n    print(s.id, s.title, s.active)"
@@ -294,42 +299,42 @@
     },
     {
       "file": "organisations/orgs.md",
-      "line": 139,
+      "line": 138,
       "title": "This month's usage, by Tenant",
       "context": "",
       "code": "import os\nfrom sai import Sai\n\norg = Sai(api_key=os.environ[\"SAI_ORG_KEY\"], org_id=os.environ[\"SAI_ORG_ID\"])\nusage = org.usage.get(granularity=\"month\", from_=\"2026-10\", to=\"2026-10\")\nfor tenant in usage.totals.by_tenant.values():\n    print(tenant.name, tenant.cost_cents)"
     },
     {
       "file": "organisations/session-spend.md",
-      "line": 20,
+      "line": 19,
       "title": "List a Tenant's session spend for October",
       "context": "",
       "code": "import os\nfrom sai import Sai\n\norg = Sai(api_key=os.environ[\"SAI_ORG_KEY\"], org_id=os.environ[\"SAI_ORG_ID\"])\ncursor = None\nwhile True:\n    page = org.usage.sessions(\"Xk2p9QzR4tLm8vNa3bCd\", from_=\"2026-10-01\", to=\"2026-10-31\", cursor=cursor)\n    for s in page.sessions:\n        print(s.session_id, s.title, s.cost_usd)\n    cursor = page.next_cursor\n    if cursor is None:\n        break"
     },
     {
       "file": "organisations/session-spend.md",
-      "line": 203,
+      "line": 200,
       "title": "Look up two sessions' spend",
       "context": "",
       "code": "import os\nfrom sai import Sai\n\norg = Sai(api_key=os.environ[\"SAI_ORG_KEY\"], org_id=os.environ[\"SAI_ORG_ID\"])\npage = org.usage.sessions(\"Xk2p9QzR4tLm8vNa3bCd\", session_ids=[\"cs_01HZY\", \"cs_01J0A\"])\nfor s in page.sessions:\n    if s.cost_usd is None:\n        print(s.session_id, \"can't be read in full right now\")\n        continue\n    print(s.session_id, s.cost_usd, s.settled)\nprint(page.as_of)"
     },
     {
       "file": "organisations/tenant-machines.md",
-      "line": 155,
+      "line": 177,
       "title": "List a Tenant's machines",
       "context": "",
       "code": "import os\nfrom sai import Sai\n\norg = Sai(api_key=os.environ[\"SAI_ORG_KEY\"])\nfor machine in org.tenant_machines.list(\"Xk2p9QzR4tLm8vNa3bCd\"):\n    print(machine.id, machine.name, machine.state)"
     },
     {
       "file": "organisations/tenant-machines.md",
-      "line": 269,
+      "line": 297,
       "title": "Get a Tenant machine",
       "context": "",
       "code": "import os\nfrom sai import Sai\n\norg = Sai(api_key=os.environ[\"SAI_ORG_KEY\"])\nmachine = org.tenant_machines.get(\"Xk2p9QzR4tLm8vNa3bCd\", \"tm_5a1f0c9e2b7d4e6a8c3f1b2d\")"
     },
     {
       "file": "organisations/tenant-machines.md",
-      "line": 347,
+      "line": 375,
       "title": "Revoke a Tenant machine",
       "context": "",
       "code": "import os\nfrom sai import Sai\n\norg = Sai(api_key=os.environ[\"SAI_ORG_KEY\"])\norg.tenant_machines.revoke(\"Xk2p9QzR4tLm8vNa3bCd\", \"tm_5a1f0c9e2b7d4e6a8c3f1b2d\")"
@@ -357,105 +362,105 @@
     },
     {
       "file": "organisations/tenants.md",
-      "line": 65,
+      "line": 67,
       "title": "Create a Tenant",
       "context": "",
       "code": "import os\nfrom sai import Sai\n\norg = Sai(api_key=os.environ[\"SAI_ORG_KEY\"])\ntenant = org.tenants.create(\n    \"Riverside Clinic\",\n    external_id=\"clinic-4821\",\n    metadata={\"plan\": \"pro\"},\n)\nprint(tenant.id)"
     },
     {
       "file": "organisations/tenants.md",
-      "line": 186,
+      "line": 188,
       "title": "List active Tenants",
       "context": "",
       "code": "import os\nfrom sai import Sai\n\norg = Sai(api_key=os.environ[\"SAI_ORG_KEY\"])\ncursor = None\nwhile True:\n    page = org.tenants.list(status=\"active\", limit=50, cursor=cursor)\n    for tenant in page.tenants:\n        print(tenant.id, tenant.name)\n    cursor = page.next_cursor\n    if cursor is None:\n        break"
     },
     {
       "file": "organisations/tenants.md",
-      "line": 306,
+      "line": 308,
       "title": "Find a Tenant by your own id",
       "context": "",
       "code": "import os\nfrom sai import Sai\n\norg = Sai(api_key=os.environ[\"SAI_ORG_KEY\"])\nfound = org.tenants.list(external_id=\"clinic-4821\").tenants\ntenant = found[0] if found else None"
     },
     {
       "file": "organisations/tenants.md",
-      "line": 384,
+      "line": 386,
       "title": "Get a Tenant",
       "context": "",
       "code": "import os\nfrom sai import Sai\n\norg = Sai(api_key=os.environ[\"SAI_ORG_KEY\"])\ntenant = org.tenants.get(\"Xk2p9QzR4tLm8vNa3bCd\")"
     },
     {
       "file": "organisations/tenants.md",
-      "line": 457,
+      "line": 459,
       "title": "Rename a Tenant and replace its metadata",
       "context": "",
       "code": "import os\nfrom sai import Sai\n\norg = Sai(api_key=os.environ[\"SAI_ORG_KEY\"])\ntenant = org.tenants.update(\n    \"Xk2p9QzR4tLm8vNa3bCd\",\n    name=\"Riverside Clinic East\",\n    metadata={\"plan\": \"enterprise\"},\n)"
     },
     {
       "file": "organisations/tenants.md",
-      "line": 609,
+      "line": 625,
       "title": "Disable a Tenant",
       "context": "",
       "code": "import os\nfrom sai import Sai\n\norg = Sai(api_key=os.environ[\"SAI_ORG_KEY\"])\ntenant = org.tenants.update(\"Xk2p9QzR4tLm8vNa3bCd\", status=\"disabled\")"
     },
     {
       "file": "organisations/tenants.md",
-      "line": 688,
+      "line": 704,
       "title": "Delete a Tenant",
       "context": "",
       "code": "import os\nfrom sai import Sai\n\norg = Sai(api_key=os.environ[\"SAI_ORG_KEY\"])\norg.tenants.delete(\"Xk2p9QzR4tLm8vNa3bCd\")"
     },
     {
       "file": "quickstart.md",
-      "line": 59,
+      "line": 55,
       "title": "List your computers",
       "context": "",
       "code": "from sai import Sai\n\nsai = Sai()\nfor machine in sai.machines.list():\n    print(machine.id, machine.name, machine.kind, machine.online)"
     },
     {
       "file": "quickstart.md",
-      "line": 156,
+      "line": 152,
       "title": "Check your account",
       "context": "",
       "code": "from sai import Sai\n\nsai = Sai()\nprint(sai.account.get())"
     },
     {
       "file": "quickstart.md",
-      "line": 234,
+      "line": 230,
       "title": "Give Sai a task",
       "context": "",
       "code": "from sai import Sai\n\nsai = Sai()\nsession = sai.sessions.create()\nturn = session.send(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\nprint(turn.id, turn.queued)"
     },
     {
       "file": "quickstart.md",
-      "line": 325,
+      "line": 321,
       "title": "Poll for events",
       "context": "from sai import Sai\n\nsai = Sai()\nsession = sai.sessions.create()\nturn = session.send(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\nprint(turn.id, turn.queued)",
       "code": "# `turn` is what session.send() returned in step 4; events() polls until the turn ends.\nfor ev in turn.events():\n    print(ev.kind, ev.text)"
     },
     {
       "file": "quickstart.md",
-      "line": 411,
+      "line": 407,
       "title": "Answer an approval",
       "context": "",
       "code": "from sai import Sai\n\nsai = Sai()\nsession = sai.sessions.resume(\"cs_01HZY\")\nsession.respond(\"ap_7Qw\", \"yes\")"
     },
     {
       "file": "quickstart.md",
-      "line": 520,
+      "line": 517,
       "title": "Learn code for a task",
       "context": "",
-      "code": "from sai import Sai\n\nsai = Sai()\npc = sai.machines.list()[0]\njob = sai.learn.create(\n    task_template=\"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    inputs={\"newsSite\": \"TechCrunch\", \"topic\": \"AI\", \"fileName\": \"techcrunch_headlines.txt\"},\n    criteria=\"techcrunch_headlines.txt is saved and holds, one per line, the headlines of the AI articles TechCrunch published today\",\n    reset={\"code\": \"\"\"\nfor (const t of await machine.browser.listTabs()) await machine.browser.closeTab(t.tabId)\nfor (const w of await machine.getWindow(\"Notepad\")) await w.close()\n\"\"\"},\n    max_iterations=2,\n    rollouts=2,\n    machine=pc,\n)\ndone = sai.learn.wait(job)\nprint(done.status, done.test_result.status)\nprint(done.code)"
+      "code": "from sai import Sai\n\nsai = Sai()\npc = sai.machines.list()[0]\njob = sai.learn.create(\n    task_template=\"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    inputs={\"newsSite\": \"TechCrunch\", \"topic\": \"AI\", \"fileName\": \"techcrunch_headlines.txt\"},\n    criteria=\"techcrunch_headlines.txt is saved and holds only the headlines of the AI articles TechCrunch published today, one per line, with no text left from earlier runs\",\n    max_iterations=3,\n    rollouts=2,\n    machine=pc,\n)\ndone = sai.learn.wait(job)\nprint(done.status, done.test_result.status)\nprint(done.code)"
     },
     {
       "file": "quickstart.md",
-      "line": 737,
+      "line": 713,
       "title": "Run the learned code",
-      "context": "from sai import Sai\n\nsai = Sai()\npc = sai.machines.list()[0]\njob = sai.learn.create(\n    task_template=\"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    inputs={\"newsSite\": \"TechCrunch\", \"topic\": \"AI\", \"fileName\": \"techcrunch_headlines.txt\"},\n    criteria=\"techcrunch_headlines.txt is saved and holds, one per line, the headlines of the AI articles TechCrunch published today\",\n    reset={\"code\": \"\"\"\nfor (const t of await machine.browser.listTabs()) await machine.browser.closeTab(t.tabId)\nfor (const w of await machine.getWindow(\"Notepad\")) await w.close()\n\"\"\"},\n    max_iterations=2,\n    rollouts=2,\n    machine=pc,\n)\ndone = sai.learn.wait(job)\nprint(done.status, done.test_result.status)\nprint(done.code)",
+      "context": "from sai import Sai\n\nsai = Sai()\npc = sai.machines.list()[0]\njob = sai.learn.create(\n    task_template=\"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    inputs={\"newsSite\": \"TechCrunch\", \"topic\": \"AI\", \"fileName\": \"techcrunch_headlines.txt\"},\n    criteria=\"techcrunch_headlines.txt is saved and holds only the headlines of the AI articles TechCrunch published today, one per line, with no text left from earlier runs\",\n    max_iterations=3,\n    rollouts=2,\n    machine=pc,\n)\ndone = sai.learn.wait(job)\nprint(done.status, done.test_result.status)\nprint(done.code)",
       "code": "# Continue from the code above.\nwith sai.control.open(pc) as lease:\n    print(lease.run(done).result)"
     },
     {
       "file": "quickstart.md",
-      "line": 798,
+      "line": 774,
       "title": "Run a task",
       "context": "",
       "code": "from sai import Sai\n\nresult = Sai().sessions.create().run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\nprint(result.text)"
@@ -521,53 +526,53 @@
       "line": 164,
       "title": "Run, judge and repair on a computer",
       "context": "from sai import Sai\n\nsai = Sai()\npc = sai.machines.list()[0]\n\nsession = sai.sessions.create(machine=pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nprint(result.status)  # idle, needs_approval or error\nprint(result.text)    # Sai's answer\nprint(result.usage)   # tokens and cost of this task",
-      "code": "job = sai.learn.create(\n    task_template=\"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    inputs={\"newsSite\": \"TechCrunch\", \"topic\": \"AI\", \"fileName\": \"techcrunch_headlines.txt\"},\n    machine=pc,\n    criteria=\"techcrunch_headlines.txt is saved and holds, one per line, the headlines of the AI articles TechCrunch published today\",\n    max_iterations=3,          # up to 3 code versions; 0 (the default) only writes the code\n    rollouts=3,                # each version must pass 3 runs in a row\n    reset={\"code\": \"\"\"\nfor (const t of await machine.browser.listTabs()) await machine.browser.closeTab(t.tabId)\nfor (const w of await machine.getWindow(\"Notepad\")) await w.close()\n\"\"\"},\n    continue_with_agent=True,  # after a failed run, the agent finishes the task and the repair learns from it\n)\ndone = sai.learn.wait(job)     # can take an hour; timeout= to stop waiting\nprint(done.status, done.stop_reason, done.test_result)\nprint(done.code)               # the latest version\nfor it in done.iterations:\n    print(it.index, it.changes, [r.verdict for r in it.rollouts])\n\nrun = sai.learn.rollout(job, 1, 1)   # what one run returned and logged, and its judgement\nsai.learn.cancel(job)                # stops at once and keeps the last complete results"
+      "code": "job = sai.learn.create(\n    task_template=\"Open {{newsSite}}, find all {{topic}} news published today, write their headlines into Notepad, one per line, and save the file as {{fileName}}\",\n    inputs={\"newsSite\": \"TechCrunch\", \"topic\": \"AI\", \"fileName\": \"techcrunch_headlines.txt\"},\n    machine=pc,\n    criteria=\"techcrunch_headlines.txt is saved and holds only the headlines of the AI articles TechCrunch published today, one per line, with no text left from earlier runs\",\n    max_iterations=3,          # up to 3 code versions; 0 (the default) only writes the code\n    rollouts=3,                # each version must pass 3 runs in a row\n    continue_with_agent=True,  # after a failed run, the agent finishes the task and the repair learns from it\n)\ndone = sai.learn.wait(job)     # can take an hour; timeout= to stop waiting\nprint(done.status, done.stop_reason, done.test_result)\nprint(done.code)               # the latest version\nfor it in done.iterations:\n    print(it.index, it.changes, [r.verdict for r in it.rollouts])\n\nrun = sai.learn.rollout(job, 1, 1)   # what one run returned and logged, and its judgement\nsai.learn.cancel(job)                # stops at once and keeps the last complete results"
     },
     {
       "file": "sdks/python.md",
-      "line": 194,
+      "line": 190,
       "title": "Drive a computer",
       "context": "from sai import Sai\n\nsai = Sai()\npc = sai.machines.list()[0]\n\nsession = sai.sessions.create(machine=pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nprint(result.status)  # idle, needs_approval or error\nprint(result.text)    # Sai's answer\nprint(result.usage)   # tokens and cost of this task",
       "code": "with sai.control.open(machine=pc) as lease:\n    print(lease.shell(\"hostname\")[\"stdout\"])\n\n    lease.write_file(r\"C:\\data\\note.txt\", \"hello\")\n    print(lease.read_file(r\"C:\\data\\note.txt\"))\n\n    r = lease.exec(\"\"\"\n        var page = await machine.browser.newtab('https://example.com')\n        var snap = await page.snapshot()\n        snap.title\n    \"\"\")\n    print(r.result)  # Example Domain\n    ext = r.screenshot_mime_type.split(\"/\")[1]  # jpeg or png\n    open(f\"page.{ext}\", \"wb\").write(r.screenshot)"
     },
     {
       "file": "sdks/python.md",
-      "line": 220,
+      "line": 217,
       "title": "Other calls",
       "context": "from sai import Sai\n\nsai = Sai()\npc = sai.machines.list()[0]\n\nsession = sai.sessions.create(machine=pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nprint(result.status)  # idle, needs_approval or error\nprint(result.text)    # Sai's answer\nprint(result.usage)   # tokens and cost of this task",
       "code": "sai.account.get()      # plan and spendable credit\nsai.models.list()      # models, with `allowed` for this plan\nsai.machines.live(pc)  # a link to the screen for a person, and a stream for your viewer; see Live view\nsai.machines.revoke_live(pc)  # every live_url stops working and its screen sessions end; returns how many"
     },
     {
       "file": "sdks/python.md",
-      "line": 229,
+      "line": 224,
       "title": "Who the key is, and its sessions",
       "context": "from sai import Sai\n\nsai = Sai()\npc = sai.machines.list()[0]\n\nsession = sai.sessions.create(machine=pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nprint(result.status)  # idle, needs_approval or error\nprint(result.text)    # Sai's answer\nprint(result.usage)   # tokens and cost of this task",
       "code": "sai.auth.check()            # the user, and the Tenant and Organisation for a Tenant token\nsai.sessions.list(machine=pc)  # your sessions on the computer, any channel, most recent first"
     },
     {
       "file": "sdks/python.md",
-      "line": 240,
+      "line": 233,
       "title": "Hand the screen to a person",
       "context": "from sai import Sai\n\nsai = Sai()\npc = sai.machines.list()[0]\n\nsession = sai.sessions.create(machine=pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nprint(result.status)  # idle, needs_approval or error\nprint(result.text)    # Sai's answer\nprint(result.usage)   # tokens and cost of this task",
       "code": "view = sai.machines.live(pc)\nprint(\"Sign in here, then tell me:\", view.live_url)  # valid until view.expires_at (ms)\n# ... once they are done\nsession.run(\"I signed in. Carry on.\")\nsai.machines.revoke_live(pc)  # returns the number of links revoked"
     },
     {
       "file": "sdks/python.md",
-      "line": 256,
+      "line": 249,
       "title": "Tenants",
       "context": "from sai import Sai\n\nsai = Sai()\npc = sai.machines.list()[0]\n\nsession = sai.sessions.create(machine=pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nprint(result.status)  # idle, needs_approval or error\nprint(result.text)    # Sai's answer\nprint(result.usage)   # tokens and cost of this task",
       "code": "import os\nfrom sai import Sai\n\norg = Sai(api_key=os.environ[\"SAI_ORG_KEY\"], org_id=\"org_3f9a1c0b7e2d4a6f8c10\")\n\ntenant = org.tenants.create(\"Riverside Clinic\", external_id=\"clinic-4821\")\nenrollment = org.tenants.create_enrollment(tenant)  # hand enrollment.token to your installer\nprint(org.tenant_machines.list(tenant))\n\nclinic = org.tenants.client(tenant)  # acts as the Tenant\nclinic.sessions.create().run(\"Open the calendar and read today's appointments\")"
     },
     {
       "file": "sdks/python.md",
-      "line": 278,
+      "line": 271,
       "title": "Cloud machines",
       "context": "from sai import Sai\n\nsai = Sai()\npc = sai.machines.list()[0]\n\nsession = sai.sessions.create(machine=pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nprint(result.status)  # idle, needs_approval or error\nprint(result.text)    # Sai's answer\nprint(result.usage)   # tokens and cost of this task",
       "code": "import os\nimport uuid\nfrom sai import Sai\n\norg = Sai(api_key=os.environ[\"SAI_ORG_KEY\"], org_id=\"org_3f9a1c0b7e2d4a6f8c10\")\n\nmachine = org.tenant_machines.create(\n    \"Xk2p9QzR4tLm8vNa3bCd\",\n    os=\"windows\",\n    name=\"Riverside intake\",\n    request_id=str(uuid.uuid4()),\n    wait=True,\n)\nclinic = org.tenants.client(\"Xk2p9QzR4tLm8vNa3bCd\")\nclinic.sessions.create(machine=machine.id).run(\"Open Notepad and type hello\")\norg.tenant_machines.delete(\"Xk2p9QzR4tLm8vNa3bCd\", machine)"
     },
     {
       "file": "sdks/python.md",
-      "line": 309,
+      "line": 300,
       "title": "Usage",
       "context": "from sai import Sai\n\nsai = Sai()\npc = sai.machines.list()[0]\n\nsession = sai.sessions.create(machine=pc)\nresult = session.run(\"Open Notepad, type hello, save it to the desktop as hello.txt\")\n\nprint(result.status)  # idle, needs_approval or error\nprint(result.text)    # Sai's answer\nprint(result.usage)   # tokens and cost of this task",
       "code": "import os\nfrom sai import Sai\n\norg = Sai(api_key=os.environ[\"SAI_ORG_KEY\"], org_id=\"org_3f9a1c0b7e2d4a6f8c10\")\nusage = org.usage.get(granularity=\"month\", from_=\"2026-10\", to=\"2026-10\")\nfor t in usage.totals.by_tenant.values():\n    print(t.name, t.cost_cents)\n\npage = org.usage.sessions(\"Xk2p9QzR4tLm8vNa3bCd\", from_=\"2026-10-01\", to=\"2026-10-31\")\nfor s in page.sessions:\n    print(s.session_id, s.cost_usd)"

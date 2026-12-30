@@ -57,22 +57,36 @@ module Sai
     # Run one Simulang (JavaScript) block. Use +var+ for anything the next block needs. A block
     # that throws, times out or is interrupted still returns: check +result.error+. Raises
     # GoneError once the lease has ended: open again.
+    #
+    # +verify: true+ checks each action that changes something (click, type, key press, navigation,
+    # file write) with the step verifier before it runs, and stops the block at an action it
+    # refuses: +result.error.kind+ is then +blocked+ and +result.error.blocked+ says which call and
+    # why. Each check is a billed model call. To run one call without a check, pass +verify: false+
+    # in that call's arguments in the Simulang code, e.g.
+    # <tt>await page.click({ ref: 'e12', intent: '...', verify: false })</tt>.
+    #
+    # +intent+ says what the block is for, e.g. "Read the title of the top story on Hacker News"
+    # (at most 2000 characters). With +verify+, the verifier judges each action against it, along
+    # with the action's own +intent+. Ignored without +verify+.
     # @return [ExecResult]
-    def exec(code, timeout_ms: nil)
+    def exec(code, timeout_ms: nil, verify: false, intent: nil)
       body = { "code" => code }
       body["timeoutMs"] = timeout_ms unless timeout_ms.nil?
+      body["verify"] = true if verify
+      body["intent"] = intent if intent && !intent.empty?
       d = @http.json("POST", "#{@path}/exec", json: body, timeout: ((timeout_ms || 120_000) + 45_000) / 1000.0)
       ExecResult.parse(Parse.obj(d))
     end
 
     # Run code from +sai.learn.create+: its +main+ with +inputs+ over the parameters' defaults.
     # +main+'s return value is +result.result+. A string runs as code with +inputs+ as is.
+    # +verify+ and +intent+ work as in +exec+.
     # @return [ExecResult]
-    def run(learned, inputs = {}, timeout_ms: nil)
+    def run(learned, inputs = {}, timeout_ms: nil, verify: false, intent: nil)
       code = learned.is_a?(String) ? learned : learned.code
       args = learned.is_a?(String) ? {} : learned.parameters.to_h { |p| [p.name, p.default_value] }
       inputs.each { |k, v| args[k.to_s] = v }
-      exec("#{code}\nawait main(#{JSON.generate(args)})", timeout_ms: timeout_ms)
+      exec("#{code}\nawait main(#{JSON.generate(args)})", timeout_ms: timeout_ms, verify: verify, intent: intent)
     end
 
     # Run a shell command.

@@ -49,10 +49,33 @@ export type ApproveResponse = 'yes' | 'no' | 'task'
 export interface ExecResult {
   result?: unknown
   logs: string[]
-  error?: { kind: string; message: string; stack?: string }
+  /** `kind`: exception, timeout, interrupted, or blocked (the step verifier refused an action). */
+  error?: {
+    kind: string
+    message: string
+    stack?: string
+    /** On `blocked`: the refused call and why. */
+    blocked?: {
+      call: string
+      intent?: string
+      reason?: string
+      rule?: string
+      score: number
+      threshold: number
+    }
+  }
   observations: { screenshot?: { base64: string; mimeType: string } }
   variables: Array<{ name: string; type: string; preview: string }>
   durationMs: number
+  /** Only when the block was sent with `verify`. */
+  verification?: { checked: number; skipped: number; unchecked: number; uncheckedReason?: string }
+}
+
+/** Options of `controlExec`, sent only when set. */
+export interface ExecOptions {
+  timeoutMs?: number
+  verify?: boolean
+  intent?: string
 }
 
 function hostOf(url: string): string {
@@ -159,11 +182,17 @@ export class SaiApi {
   }
 
   /** `POST /v1/machines/:id/control/exec` — runs one Simulang block on the machine. */
-  controlExec(machineId: string, code: string, timeoutMs?: number): Promise<ExecResult> {
+  controlExec(machineId: string, code: string, opts: ExecOptions = {}): Promise<ExecResult> {
+    const { timeoutMs, verify, intent } = opts
     return this.json(`${this.controlPath(machineId)}/exec`, {
       method: 'POST',
       headers: this.headers({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify({ code, ...(timeoutMs !== undefined && { timeoutMs }) }),
+      body: JSON.stringify({
+        code,
+        ...(timeoutMs !== undefined && { timeoutMs }),
+        ...(verify && { verify: true }),
+        ...(intent && { intent }),
+      }),
       signal: AbortSignal.timeout((timeoutMs ?? 120_000) + 45_000),
       prefix: 'Running the block failed',
     })

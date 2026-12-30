@@ -316,13 +316,54 @@ module Sai
     end
   end
 
-  # Why a block failed: +kind+ is +exception+, +timeout+ or +interrupted+.
-  ExecError = Struct.new(:kind, :message, :stack, keyword_init: true)
+  # Why a block failed: +kind+ is +exception+, +timeout+, +interrupted+, or +blocked+ (the step
+  # verifier refused an action; only with +verify+). On +blocked+, +blocked+ is the refused action
+  # (an ExecBlocked) and the result's screenshot is the screen the verifier judged,
+  # unless the block captured its own.
+  ExecError = Struct.new(:kind, :message, :stack, :blocked, keyword_init: true)
+
+  # The action the step verifier refused. It did not run, nor did anything after it. +call+ is the
+  # call, e.g. <tt>page.click({"ref":"e12"})</tt>; +intent+ the call's own +intent+; +reason+ why,
+  # in one sentence; +rule+ the rule it named, e.g. +off_task+; +score+ how sure the verifier was
+  # that the action is wrong, from 0 to 1; +threshold+ the score at which it refuses.
+  ExecBlocked = Struct.new(:call, :intent, :reason, :rule, :score, :threshold, keyword_init: true) do
+    def self.parse(v)
+      return nil unless v.is_a?(Hash)
+
+      new(
+        call: Parse.str(v["call"]) || "",
+        intent: Parse.str(v["intent"]),
+        reason: Parse.str(v["reason"]),
+        rule: Parse.str(v["rule"]),
+        score: Parse.num(v["score"]),
+        threshold: Parse.num(v["threshold"])
+      )
+    end
+  end
+
+  # What the step verifier did in a block sent with +verify+. Scrolls and pointer moves are not
+  # checked. +checked+: actions it checked and let run. +skipped+: actions the code ran with
+  # +verify: false+. +unchecked+: actions that ran without a check because the check could not be
+  # made (e.g. no credits left), with +unchecked_reason+ for the first.
+  ExecVerification = Struct.new(:checked, :skipped, :unchecked, :unchecked_reason, keyword_init: true) do
+    def self.parse(v)
+      return nil unless v.is_a?(Hash)
+
+      new(
+        checked: Parse.num(v["checked"]),
+        skipped: Parse.num(v["skipped"]),
+        unchecked: Parse.num(v["unchecked"]),
+        unchecked_reason: Parse.str(v["uncheckedReason"])
+      )
+    end
+  end
 
   # What one Simulang block returned. A block that threw is still a result: check +error+.
   # +screenshot+ is the captured image as a binary String (+screenshot_mime_type+ says which).
+  # +verification+ (an ExecVerification) is set only when the block was sent with +verify+.
   ExecResult = Struct.new(:result, :logs, :error, :screenshot, :screenshot_mime_type,
-                          :screenshot_omitted, :variables, :duration_ms, :raw, keyword_init: true) do
+                          :screenshot_omitted, :variables, :duration_ms, :verification, :raw,
+                          keyword_init: true) do
     def self.parse(d)
       obs = Parse.obj(d["observations"])
       shot = Parse.obj(obs["screenshot"])
@@ -333,12 +374,14 @@ module Sai
         logs: Parse.list(d["logs"]),
         error: err && ExecError.new(kind: Parse.str(err["kind"]) || "",
                                     message: Parse.str(err["message"]) || "",
-                                    stack: Parse.str(err["stack"])),
+                                    stack: Parse.str(err["stack"]),
+                                    blocked: ExecBlocked.parse(err["blocked"])),
         screenshot: b64.nil? || b64.empty? ? nil : b64.unpack1("m"),
         screenshot_mime_type: Parse.str(shot["mimeType"]),
         screenshot_omitted: Parse.truthy(obs["screenshotOmitted"]),
         variables: Parse.list(d["variables"]),
         duration_ms: Parse.num(d["durationMs"]),
+        verification: ExecVerification.parse(d["verification"]),
         raw: d
       )
     end

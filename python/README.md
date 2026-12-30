@@ -208,7 +208,28 @@ with sai.control.open(machine=pc) as lease:
 off it raises `BlockError`, and a page or app snapshot is the way to get an image.
 
 `exec()` returns an `ExecResult`; a block that threw is still a result, so check `r.error`
-(`exception`, `timeout`, `interrupted`). Use `var`, not `let`/`const`, for values the next block needs.
+(`exception`, `timeout`, `interrupted`, or `blocked` with `verify`). Use `var`, not `let`/`const`, for values the next block needs.
+
+### Check each action before it runs
+
+`verify=True` has Sai's step verifier check each action that changes something (a click, typing, a key
+press, going to a page, writing a file) before it runs. When it refuses one, nothing from that call on
+runs: `r.error.kind` is `blocked`, `r.error.blocked` names the call and says why, and the screenshot is the screen it
+judged. `intent=` tells the verifier what the block is for. Each check is a billed model call.
+
+```python
+r = lease.exec(code, verify=True, intent="Read the title of the top story")
+if r.error and r.error.kind == "blocked":
+    print(r.error.message, r.error.blocked.call)
+print(r.verification)  # checked, skipped, unchecked, unchecked_reason
+```
+
+The calls before `r.error.blocked.call` already ran, so do not send the same code again: a payment or a
+message sent before the refused call would happen twice. Take a new snapshot or screenshot, then send
+only the calls that are left. If you have looked at the screen and decided the check was wrong, add
+`verify: false` to that call's own arguments in the code you send, e.g.
+`await page.click({ ref: 'e12', intent: 'Open the story', verify: false })`. Only that call skips the
+check. `run()` takes the same options.
 
 ## Learn code from turns (research preview)
 

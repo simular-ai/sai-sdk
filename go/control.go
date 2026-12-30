@@ -33,6 +33,17 @@ func (s *ControlService) Open(ctx context.Context, machineID string) (*ControlLe
 type ExecOptions struct {
 	// Timeout is how long the block may run on the computer.
 	Timeout time.Duration
+	// Verify checks each action that changes something (click, type, key press, navigation, file
+	// write) with the step verifier before it runs, and stops the block at an action it refuses:
+	// the result's Error.Kind is then `blocked` and Error.Blocked says which call and why. Each
+	// check is a billed model call. To run one call without a check, pass `verify: false` in that
+	// call's arguments in the Simulang code, e.g.
+	// `await page.click({ ref: 'e12', intent: '...', verify: false })`.
+	Verify bool
+	// Intent is what the block is for, e.g. "Read the title of the top story on Hacker News" (at
+	// most 2000 characters). With Verify, the verifier judges each action against it, along with
+	// the action's own `intent`. Ignored without Verify.
+	Intent string
 }
 
 // ShellOptions are the options of ControlLease.Shell.
@@ -70,6 +81,12 @@ func (l *ControlLease) Exec(ctx context.Context, code string, opts *ExecOptions)
 	if opts != nil && opts.Timeout > 0 {
 		body["timeoutMs"] = opts.Timeout.Milliseconds()
 		timeout = opts.Timeout
+	}
+	if opts != nil && opts.Verify {
+		body["verify"] = true
+	}
+	if opts != nil && opts.Intent != "" {
+		body["intent"] = opts.Intent
 	}
 	d, err := l.t.json(ctx, "POST", l.path+"/exec", &request{json: body, timeout: timeout + 45*time.Second})
 	if err != nil {
